@@ -1,0 +1,13 @@
+<odoo>
+    <menuitem id="menu_catering_capacity_root" name="Kapasitas Katering (MOCK)"
+              sequence="35" groups="group_catering_capacity_manager,group_catering_capacity_user"/>
+    <menuitem id="menu_capacity_slots" name="Kapasitas Penerimaan"
+              parent="menu_catering_capacity_root" action="action_capacity_slots" sequence="10"
+              groups="group_catering_capacity_manager,group_catering_capacity_user"/>
+    <menuitem id="menu_capacity_mock_orders" name="Pesanan Mock (DEMO)"
+              parent="menu_catering_capacity_root" action="action_capacity_mock_orders" sequence="20"
+              groups="group_catering_capacity_manager,group_catering_capacity_user"/>
+    <menuitem id="menu_capacity_summary" name="Ringkasan Operasional (Mock)"
+              parent="menu_catering_capacity_root" action="action_capacity_summary" sequence="30"
+              groups="group_catering_capacity_manager"/>
+</odoo>
