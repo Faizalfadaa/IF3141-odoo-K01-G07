@@ -4,6 +4,7 @@ from odoo import models
 from .pengguna import Pengguna
 
 class KapasitasRentang(models.Model):
+    _name = "catering.kapasitas.rentang"
     idKapasitas: str
     tanggalBerlaku: date
     mulaiRentang: time

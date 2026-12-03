@@ -1,6 +1,7 @@
 from odoo import models
 
 class Pengguna(models.Model):
+    _name = "catering.pengguna"
     idPengguna: str
     username: str
     sandiHash: str

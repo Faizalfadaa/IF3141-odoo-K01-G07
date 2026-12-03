@@ -4,6 +4,7 @@ from .pengguna import Pengguna
 from .pesanan import Pesanan
 
 class LayananAkun(models.AbstractModel):
+    _name = "catering.layanan"
     def autentikasi(self, username, sandi) -> bool:
         pass
 
@@ -26,6 +27,7 @@ class LayananAkun(models.AbstractModel):
         pass
 
 class LayananPesanan(models.AbstractModel):
+    _name = "catering.layanan.pesanan"
     batasWaktuPenerimaanH1: time
 
     def buatPesanan(self, data) -> Pesanan:
@@ -50,6 +52,7 @@ class LayananPesanan(models.AbstractModel):
         pass
 
 class LayananInformasi(models.AbstractModel):
+    _name = "catering.layanan.informasi"
     def rekapDapur(self, tgl, waktu) -> list:
         pass
 
@@ -63,6 +66,7 @@ class LayananInformasi(models.AbstractModel):
         pass
 
 class LayananKapasitas(models.AbstractModel):
+    _name = "catering.layanan.kapasitas"
     def aturBatas(self, data) -> None:
         pass
 

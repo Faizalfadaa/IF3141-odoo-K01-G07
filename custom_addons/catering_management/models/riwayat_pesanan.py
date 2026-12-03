@@ -4,6 +4,7 @@ from odoo import models
 from .pengguna import Pengguna
 
 class RiwayatPesanan(models.Model):
+    _name = "catering.riwayat.pesanan"
     idRiwayat: str
     waktuPerubahan: datetime
     jenisTindakan: str

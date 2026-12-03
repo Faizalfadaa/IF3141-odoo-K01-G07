@@ -1,6 +1,7 @@
 from odoo import models
 
 class DetailPesanan(models.Model):
+    _name = "catering.detail.pesanan"
     idDetail: str
     jumlahPorsi: int
 
