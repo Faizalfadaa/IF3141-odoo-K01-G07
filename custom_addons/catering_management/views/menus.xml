@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. Menu Root Aplikasi Warung Dalaraos di App Switcher (kiri atas) -->
+    <menuitem id="menu_dalaraos_root"
+              name="Warung Dalaraos"
+              groups="base.group_user"
+              sequence="10"/>
+
+    <!-- 2. Tab Navigasi Atas: Administrasi (Khusus Kepala Kantor - FR-02) -->
+    <menuitem id="menu_dalaraos_admin_section"
+              name="Administrasi"
+              parent="menu_dalaraos_root"
+              groups="group_dalaraos_kepala_kantor"
+              sequence="90"/>
+
+    <!-- 3. Submenu Pengelolaan Pengguna (Mengarah ke tampilan ringkas Warung Dalaraos) -->
+    <menuitem id="menu_dalaraos_users"
+              name="Pengelolaan Pengguna"
+              parent="menu_dalaraos_admin_section"
+              action="action_dalaraos_users"
+              groups="group_dalaraos_kepala_kantor"
+              sequence="10"/>
+</odoo>

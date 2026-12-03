@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- 1. Akun Kepala Kantor (A-02) -->
+    <record id="user_dalaraos_kepala_kantor" model="res.users">
+        <field name="name">Kepala Kantor Dalaraos</field>
+        <field name="login">kepala_kantor</field>
+        <field name="password">dalaraos123</field>
+        <field name="groups_id" eval="[(6, 0, [ref('group_dalaraos_kepala_kantor')])]"/>
+    </record>
+
+    <!-- 2. Akun Tim Admin (A-01) -->
+    <record id="user_dalaraos_admin" model="res.users">
+        <field name="name">Admin Mira</field>
+        <field name="login">admin_mira</field>
+        <field name="password">dalaraos123</field>
+        <field name="groups_id" eval="[(6, 0, [ref('group_dalaraos_admin')])]"/>
+    </record>
+
+    <!-- 3. Akun Direktur Operasional (A-03) -->
+    <record id="user_dalaraos_direktur" model="res.users">
+        <field name="name">Direktur Operasional</field>
+        <field name="login">direktur_ops</field>
+        <field name="password">dalaraos123</field>
+        <field name="groups_id" eval="[(6, 0, [ref('group_dalaraos_direktur')])]"/>
+    </record>
+
+    <!-- 4. Akun Tim Dapur (A-04) -->
+    <record id="user_dalaraos_dapur" model="res.users">
+        <field name="name">Budi Tim Dapur</field>
+        <field name="login">budi_dapur</field>
+        <field name="password">dalaraos123</field>
+        <field name="groups_id" eval="[(6, 0, [ref('group_dalaraos_dapur')])]"/>
+    </record>
+
+    <!-- 5. Akun Tim Packing (A-05) -->
+    <record id="user_dalaraos_packing" model="res.users">
+        <field name="name">Sari Tim Packing</field>
+        <field name="login">sari_packing</field>
+        <field name="password">dalaraos123</field>
+        <field name="groups_id" eval="[(6, 0, [ref('group_dalaraos_packing')])]"/>
+    </record>
+</odoo>

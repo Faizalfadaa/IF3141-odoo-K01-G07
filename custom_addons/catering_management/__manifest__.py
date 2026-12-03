@@ -9,4 +9,11 @@
     "installable": True,
     "application": True,
     "auto_install": False,
+    "data": [
+        "security/security.xml",
+        "security/ir.model.access.csv",
+        "views/user_views.xml",
+        "views/menus.xml",
+        "data/seed_users.xml",
+    ],
 }
