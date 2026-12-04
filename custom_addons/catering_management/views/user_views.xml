@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree View Daftar Pengguna Warung Dalaraos -->
+    <record id="view_dalaraos_users_tree" model="ir.ui.view">
+        <field name="name">res.users.dalaraos.tree</field>
+        <field name="model">res.users</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <tree string="Daftar Pengguna Warung Dalaraos">
+                <field name="name" string="Nama Lengkap"/>
+                <field name="login" string="Username / Email"/>
+                <field name="dalaraos_role" string="Peran"/>
+                <field name="active" string="Status Aktif"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Form View Ringkas Pengguna Warung Dalaraos -->
+    <record id="view_dalaraos_users_form" model="ir.ui.view">
+        <field name="name">res.users.dalaraos.form</field>
+        <field name="model">res.users</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="Data Pengguna Warung Dalaraos">
+                <header>
+                    <button name="action_dalaraos_nonaktifkan" type="object" string="Nonaktifkan" invisible="not id or not active"/>
+                    <button name="action_dalaraos_aktifkan" type="object" string="Aktifkan" invisible="not id or active"/>
+                    <button name="action_dalaraos_atur_ulang" type="object" string="Atur ulang kata sandi" invisible="not id"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Nonaktif" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name" string="Nama Lengkap"/>
+                        <h1>
+                            <field name="name" placeholder="Contoh: Mira Putri" required="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Informasi Akun &amp; Kredensial">
+                            <field name="login" string="Username / Email" placeholder="contoh: admin_mira" required="1"/>
+                            <field name="dalaraos_password" string="Kata Sandi Awal" password="True"
+                                   placeholder="Minimal 8 karakter" invisible="id" required="not id"/>
+                            <field name="dalaraos_role" string="Peran Pengguna" required="1"/>
+                            <field name="active" string="Akun Aktif" readonly="id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Window Action Khusus Menu Kepala Kantor -->
+    <record id="action_dalaraos_users" model="ir.actions.act_window">
+        <field name="name">Pengelolaan Pengguna</field>
+        <field name="res_model">res.users</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('share', '=', False), ('id', '!=', 1), ('login', '!=', 'default')]</field>
+        <field name="context">{'active_test': False}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('view_dalaraos_users_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_dalaraos_users_form')})]"/>
+    </record>
+</odoo>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. Kategori Aplikasi Warung Dalaraos -->
+    <record id="module_category_dalaraos" model="ir.module.category">
+        <field name="name">Warung Dalaraos</field>
+        <field name="description">Manajemen Hak Akses Sistem Informasi Pemesanan Katering Terintegrasi</field>
+        <field name="sequence">100</field>
+    </record>
+
+    <!-- 2. Definisi 5 Peran Pengguna -->
+    <!-- A-04: Tim Dapur -->
+    <record id="group_dalaraos_dapur" model="res.groups">
+        <field name="name">Tim Dapur</field>
+        <field name="category_id" ref="module_category_dalaraos"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- A-05: Tim Packing -->
+    <record id="group_dalaraos_packing" model="res.groups">
+        <field name="name">Tim Packing</field>
+        <field name="category_id" ref="module_category_dalaraos"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- A-01: Tim Admin -->
+    <record id="group_dalaraos_admin" model="res.groups">
+        <field name="name">Tim Admin</field>
+        <field name="category_id" ref="module_category_dalaraos"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- A-03: Direktur Operasional -->
+    <record id="group_dalaraos_direktur" model="res.groups">
+        <field name="name">Direktur Operasional</field>
+        <field name="category_id" ref="module_category_dalaraos"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- A-02: Kepala Kantor (hak kelola akun dibatasi di models/pengguna.py) -->
+    <record id="group_dalaraos_kepala_kantor" model="res.groups">
+        <field name="name">Kepala Kantor</field>
+        <field name="category_id" ref="module_category_dalaraos"/>
+        <field name="implied_ids" eval="[(3, ref('base.group_system')), (3, ref('base.group_partner_manager')), (4, ref('base.group_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- 3. Record Rules (Pembatasan Baris Data per Peran sesuai FR-07, FR-08, FR-09) -->
+    <!-- Tim Dapur & Tim Packing hanya boleh melihat pesanan aktif (Terkonfirmasi atau Berubah) -->
+    <record id="rule_pesanan_dapur_packing_active" model="ir.rule">
+        <field name="name">Pesanan: Tim Dapur &amp; Packing hanya melihat pesanan Terkonfirmasi/Berubah</field>
+        <field name="model_id" ref="model_catering_pesanan"/>
+        <!-- Sesuaikan kembali kalau module pesanan udah kelar -->
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <!-- <field name="domain_force">[('status_administrasi', 'in', ['Terkonfirmasi', 'Berubah', 'terkonfirmasi', 'berubah'])]</field> -->
+        <field name="groups" eval="[(4, ref('group_dalaraos_dapur')), (4, ref('group_dalaraos_packing'))]"/>
+    </record>
+
+    <!-- Tim Admin, Kepala Kantor, dan Direktur Operasional dapat melihat semua status pesanan -->
+    <record id="rule_pesanan_manajemen_all" model="ir.rule">
+        <field name="name">Pesanan: Admin, Kepala Kantor &amp; Direktur melihat semua pesanan</field>
+        <field name="model_id" ref="model_catering_pesanan"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_dalaraos_admin')), (4, ref('group_dalaraos_kepala_kantor')), (4, ref('group_dalaraos_direktur'))]"/>
+    </record>
+</odoo>

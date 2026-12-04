@@ -3,6 +3,8 @@ from odoo import models
 from .pengguna import Pengguna
 
 class Pesanan(models.Model):
+    _name = "catering.pesanan"
+    _description = "Pesanan"
     noPesanan: str
     tanggalWaktuPenyediaan: datetime
     waktuPencatatan: datetime

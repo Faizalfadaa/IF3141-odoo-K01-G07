@@ -9,3 +9,25 @@ access_capacity_history_manager,capacity history manager,model_catering_capacity
 access_capacity_history_user,capacity history user,model_catering_capacity_history,group_catering_capacity_user,1,0,0,0
 access_capacity_summary_manager,capacity summary manager,model_catering_capacity_summary_wizard,group_catering_capacity_manager,1,1,1,1
 access_capacity_summary_user,capacity summary user,model_catering_capacity_summary_wizard,group_catering_capacity_user,1,1,1,1
+access_pesanan_admin,catering.pesanan.admin,model_catering_pesanan,group_dalaraos_admin,1,1,1,0
+access_pesanan_kepala,catering.pesanan.kepala,model_catering_pesanan,group_dalaraos_kepala_kantor,1,1,0,0
+access_pesanan_direktur,catering.pesanan.direktur,model_catering_pesanan,group_dalaraos_direktur,1,0,0,0
+access_pesanan_dapur,catering.pesanan.dapur,model_catering_pesanan,group_dalaraos_dapur,1,0,0,0
+access_pesanan_packing,catering.pesanan.packing,model_catering_pesanan,group_dalaraos_packing,1,0,0,0
+access_detail_pesanan_admin,catering.detail.pesanan.admin,model_catering_detail_pesanan,group_dalaraos_admin,1,1,1,1
+access_detail_pesanan_kepala,catering.detail.pesanan.kepala,model_catering_detail_pesanan,group_dalaraos_kepala_kantor,1,1,1,1
+access_detail_pesanan_direktur,catering.detail.pesanan.direktur,model_catering_detail_pesanan,group_dalaraos_direktur,1,0,0,0
+access_detail_pesanan_dapur,catering.detail.pesanan.dapur,model_catering_detail_pesanan,group_dalaraos_dapur,1,0,0,0
+access_detail_pesanan_packing,catering.detail.pesanan.packing,model_catering_detail_pesanan,group_dalaraos_packing,1,0,0,0
+access_pelanggan_admin,catering.pelanggan.admin,model_catering_pelanggan,group_dalaraos_admin,1,1,1,0
+access_pelanggan_kepala,catering.pelanggan.kepala,model_catering_pelanggan,group_dalaraos_kepala_kantor,1,1,0,0
+access_pelanggan_direktur,catering.pelanggan.direktur,model_catering_pelanggan,group_dalaraos_direktur,1,0,0,0
+access_menu_all_user,catering.menu.all,model_catering_menu,base.group_user,1,0,0,0
+access_menu_admin,catering.menu.admin,model_catering_menu,group_dalaraos_admin,1,1,1,0
+access_riwayat_pesanan_admin,catering.riwayat.pesanan.admin,model_catering_riwayat_pesanan,group_dalaraos_admin,1,0,1,0
+access_riwayat_pesanan_kepala,catering.riwayat.pesanan.kepala,model_catering_riwayat_pesanan,group_dalaraos_kepala_kantor,1,0,1,0
+access_users_kepala,res.users.kepala,base.model_res_users,group_dalaraos_kepala_kantor,1,1,1,0
+access_log_kepala,catering.log.kepala,model_catering_log_akses,group_dalaraos_kepala_kantor,1,0,0,0
+access_nonaktif_kepala,catering.nonaktif.kepala,model_catering_nonaktif_wizard,group_dalaraos_kepala_kantor,1,1,1,0
+access_sandi_kepala,catering.sandi.kepala,model_catering_sandi_wizard,group_dalaraos_kepala_kantor,1,1,1,0
+access_beranda,catering.beranda.user,model_catering_beranda,base.group_user,1,1,1,0

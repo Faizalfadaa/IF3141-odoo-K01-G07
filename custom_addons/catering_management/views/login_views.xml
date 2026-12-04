@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="login_dalaraos" inherit_id="web.login">
+        <xpath expr="//label[@for='login']" position="replace">
+            <label for="login" class="form-label">Nama Pengguna</label>
+        </xpath>
+        <xpath expr="//input[@id='login']" position="attributes">
+            <attribute name="placeholder">Masukkan nama pengguna</attribute>
+        </xpath>
+        <xpath expr="//label[@for='password']" position="replace">
+            <label for="password" class="form-label">Kata Sandi</label>
+        </xpath>
+        <xpath expr="//input[@id='password']" position="attributes">
+            <attribute name="placeholder">Masukkan kata sandi</attribute>
+        </xpath>
+        <xpath expr="//button[@type='submit']" position="replace">
+            <button type="submit" class="btn btn-primary btn-dalaraos">Masuk</button>
+        </xpath>
+    </template>
+
+    <template id="login_logo_dalaraos" inherit_id="web.login_layout">
+        <xpath expr="//img[contains(@t-attf-src, 'company_logo')]" position="replace">
+            <img src="/catering_management/static/src/img/logo.jpg" alt="Warung Dalaraos"
+                 style="max-height:120px; max-width:100%; width:auto"/>
+        </xpath>
+    </template>
+</odoo>

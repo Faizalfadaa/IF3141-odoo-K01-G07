@@ -1,31 +1,43 @@
 from datetime import time
 from odoo import models
+from odoo.exceptions import AccessError
 from .pengguna import Pengguna
 from .pesanan import Pesanan
 
 class LayananAkun(models.AbstractModel):
-    def autentikasi(self, username, sandi) -> bool:
-        pass
+    _name = "catering.layanan"
+    _description = "Layanan Akun"
+
+    # autentikasi(username, sandi) dijalankan oleh halaman login bawaan Odoo.
 
     def cekHakAkses(self, pengguna, aksi) -> bool:
-        pass
+        return aksi == "kelola_pengguna" and pengguna.dalaraos_role == "kepala_kantor"
 
-    def tambahPengguna(self, data) -> Pengguna:
-        pass
+    def tambahPengguna(self, data) -> int:
+        return self.env["res.users"].create(data).id
 
     def ubahPengguna(self, id, data) -> None:
-        pass
+        self.env["res.users"].browse(id).write(data)
 
     def nonaktifkanPengguna(self, id) -> None:
-        pass
+        self.env["res.users"].browse(id).nonaktifkan()
 
-    def aturUlangSandi(self, id) -> None:
-        pass
+    def aturUlangSandi(self, id, sandi) -> None:
+        self.env["res.users"].browse(id).write({"dalaraos_password": sandi})
 
     def catatLogAkses(self, username, hasil) -> None:
-        pass
+        if not self.env.su:
+            raise AccessError("Log akses hanya dicatat oleh sistem.")
+        user = self.env["res.users"].search([("login", "=", username)], limit=1)
+        self.env["catering.log.akses"].create({
+            "username_input": username,
+            "user_id": user.id,
+            "hasil": "berhasil" if hasil else "gagal",
+        })
 
 class LayananPesanan(models.AbstractModel):
+    _name = "catering.layanan.pesanan"
+    _description = "Layanan Pesanan"
     batasWaktuPenerimaanH1: time
 
     def buatPesanan(self, data) -> Pesanan:
@@ -50,6 +62,8 @@ class LayananPesanan(models.AbstractModel):
         pass
 
 class LayananInformasi(models.AbstractModel):
+    _name = "catering.layanan.informasi"
+    _description = "Layanan Informasi"
     def rekapDapur(self, tgl, waktu) -> list:
         pass
 
@@ -63,6 +77,8 @@ class LayananInformasi(models.AbstractModel):
         pass
 
 class LayananKapasitas(models.AbstractModel):
+    _name = "catering.layanan.kapasitas"
+    _description = "Layanan Kapasitas"
     def aturBatas(self, data) -> None:
         pass
 
