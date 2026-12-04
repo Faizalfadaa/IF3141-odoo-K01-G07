@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- F-06: Perubahan, Pembatalan, dan Riwayat Pesanan (UC-06) -->
+<odoo>
+    <record id="view_ubah_pesanan_wizard_form" model="ir.ui.view">
+        <field name="name">catering.ubah.pesanan.wizard.form</field>
+        <field name="model">catering.ubah.pesanan.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="pesanan_id" invisible="1"/>
+                <field name="tahap" invisible="1"/>
+                <field name="status_pesanan" invisible="1"/>
+                <div class="alert alert-info" role="alert" invisible="status_pesanan not in ('terkonfirmasi', 'berubah')">
+                    Pesanan ini sudah dikonfirmasi. Perubahan perlu disetujui dan pesanan akan ditandai Berubah.
+                </div>
+                <group invisible="tahap != 'ubah'">
+                    <group string="Penyediaan">
+                        <field name="tanggal_waktu_penyediaan" required="tahap == 'ubah'"/>
+                        <field name="jumlah_porsi_katering"/>
+                        <field name="jenis_kemasan"/>
+                        <field name="cara_serah"/>
+                        <field name="alamat_pengantaran" invisible="cara_serah != 'diantar'"/>
+                    </group>
+                    <group string="Catatan dan Alasan">
+                        <field name="catatan_khusus"/>
+                        <field name="alasan" required="tahap == 'ubah'" placeholder="Mengapa pesanan ini diubah?"/>
+                    </group>
+                </group>
+                <field name="baris_ids" invisible="tahap != 'ubah'">
+                    <tree editable="bottom">
+                        <field name="menu_id" options="{'no_create': True}"/>
+                        <field name="jumlah_porsi"/>
+                    </tree>
+                </field>
+                <group invisible="tahap != 'ringkasan'">
+                    <field name="pesanan_id" string="Pesanan" readonly="1"/>
+                    <field name="alasan" readonly="1"/>
+                </group>
+                <field name="ringkasan" nolabel="1" invisible="tahap != 'ringkasan'"/>
+                <footer>
+                    <button name="action_tampilkan_ringkasan" type="object" string="Simpan Perubahan"
+                            class="btn-primary" invisible="tahap != 'ubah'"/>
+                    <button name="action_konfirmasi_perubahan" type="object" string="Konfirmasi Perubahan Pesanan"
+                            class="btn-primary" invisible="tahap != 'ringkasan'"/>
+                    <button string="Kembali" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_batal_pesanan_wizard_form" model="ir.ui.view">
+        <field name="name">catering.batal.pesanan.wizard.form</field>
+        <field name="model">catering.batal.pesanan.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="alert alert-warning" role="alert">
+                    Pesanan akan berstatus Dibatalkan dan tidak dihitung lagi dalam kapasitas.
+                    Data dan riwayat pesanan tetap tersimpan.
+                </div>
+                <group>
+                    <field name="pesanan_id" readonly="1"/>
+                    <field name="alasan" placeholder="Mengapa pesanan ini dibatalkan?"/>
+                </group>
+                <footer>
+                    <button name="action_batalkan" type="object" string="Ya, batalkan pesanan" class="btn-danger"/>
+                    <button string="Kembali" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_riwayat_pesanan_tree" model="ir.ui.view">
+        <field name="name">catering.riwayat.pesanan.tree</field>
+        <field name="model">catering.riwayat.pesanan</field>
+        <field name="arch" type="xml">
+            <tree create="0" edit="0" delete="0">
+                <field name="waktu_perubahan"/>
+                <field name="pesanan_id"/>
+                <field name="jenis_tindakan"/>
+                <field name="ringkasan_perubahan"/>
+                <field name="alasan"/>
+                <field name="dicatat_oleh"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_riwayat_pesanan_form" model="ir.ui.view">
+        <field name="name">catering.riwayat.pesanan.form</field>
+        <field name="model">catering.riwayat.pesanan</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <field name="pesanan_id"/>
+                        <field name="jenis_tindakan"/>
+                        <field name="waktu_perubahan"/>
+                        <field name="dicatat_oleh"/>
+                        <field name="alasan"/>
+                        <field name="ringkasan_perubahan"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tindakan pada menu Action di daftar/form pesanan, tanpa mengubah view milik F-03 s.d. F-05 -->
+    <record id="action_server_ubah_pesanan" model="ir.actions.server">
+        <field name="name">Ubah Pesanan</field>
+        <field name="model_id" ref="model_catering_pesanan"/>
+        <field name="binding_model_id" ref="model_catering_pesanan"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">action = record.action_ubah_pesanan()</field>
+        <field name="groups_id" eval="[(4, ref('group_dalaraos_admin')), (4, ref('group_dalaraos_kepala_kantor'))]"/>
+    </record>
+    <record id="action_server_batalkan_pesanan" model="ir.actions.server">
+        <field name="name">Batalkan Pesanan</field>
+        <field name="model_id" ref="model_catering_pesanan"/>
+        <field name="binding_model_id" ref="model_catering_pesanan"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">action = record.action_batalkan_pesanan()</field>
+        <field name="groups_id" eval="[(4, ref('group_dalaraos_admin')), (4, ref('group_dalaraos_kepala_kantor'))]"/>
+    </record>
+    <record id="action_server_riwayat_pesanan" model="ir.actions.server">
+        <field name="name">Riwayat Perubahan</field>
+        <field name="model_id" ref="model_catering_pesanan"/>
+        <field name="binding_model_id" ref="model_catering_pesanan"/>
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">action = record.action_lihat_riwayat()</field>
+        <field name="groups_id" eval="[(4, ref('group_dalaraos_admin')), (4, ref('group_dalaraos_kepala_kantor'))]"/>
+    </record>
+</odoo>
