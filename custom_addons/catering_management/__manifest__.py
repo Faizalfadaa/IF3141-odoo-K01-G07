@@ -19,6 +19,7 @@
         "views/pesanan_views.xml",
         "views/pesanan_perubahan_views.xml",
         "views/informasi_operasional_views.xml",
+        "views/informasi_pesanan_views.xml",
         "views/atur_kapasitas_views.xml",
         "views/capacity_views.xml",
         "views/menus.xml",

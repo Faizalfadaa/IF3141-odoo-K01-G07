@@ -16,3 +16,4 @@ from . import ringkasan_kapasitas
 from . import atur_kapasitas
 from . import pencatatan_pesanan
 from . import informasi_operasional
+from . import informasi_pesanan

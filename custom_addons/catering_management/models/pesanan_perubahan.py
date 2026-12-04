@@ -108,7 +108,15 @@ class PesananPerubahan(models.Model):
                 continue
             pesanan._catat_riwayat("ubah", sebelum[pesanan.id], sesudah, alasan or False)
             status = STATUS_BERUBAH if pesanan[FIELD_STATUS] in STATUS_AKTIF_TERKONFIRMASI else STATUS_DRAF
-            pesanan._ubah_status(status)
+            kolom_operasional = ("Waktu penyediaan", "Jumlah porsi katering", "Jenis kemasan", "Cara penerimaan", "Menu")
+            perubahan = [
+                _("%(field)s: %(before)s → %(after)s", field=_(kolom),
+                  before=sebelum[pesanan.id][kolom] or "—", after=sesudah[kolom] or "—")
+                for kolom in kolom_operasional if sebelum[pesanan.id][kolom] != sesudah[kolom]
+            ]
+            pesanan._ubah_status(
+                status, catatan_revisi_operasional="\n".join(perubahan) if status == STATUS_BERUBAH else False,
+            )
         return hasil
 
     # ------------------------------------------------------------------ operasi

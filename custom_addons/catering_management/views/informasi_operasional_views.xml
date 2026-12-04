@@ -31,6 +31,10 @@
                 <field name="name"/><field name="divisi"/>
                 <field name="jam_penyediaan" string="Mulai pukul (WIB)" filter_domain="[('jam_penyediaan','&gt;=',self)]"/>
                 <field name="jam_akhir_pencarian" filter_domain="[('jam_penyediaan','&lt;',self)]"/>
+                <filter name="hari_ini" string="Hari Ini" domain="[('tanggal_penyediaan', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="besok" string="Besok" domain="[('tanggal_penyediaan', '=', (context_today() + relativedelta(days=1)).strftime('%Y-%m-%d'))]"/>
+                <filter name="mulai_hari_ini" string="Mulai Hari Ini" domain="[('tanggal_penyediaan', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
                 <filter name="tanggal" string="Tanggal Penyediaan" date="tanggal_penyediaan"/>
                 <filter name="berubah" string="Ada Revisi" domain="[('berubah','=',True)]"/>
                 <group string="Kelompokkan"><filter name="group_divisi" string="Divisi" context="{'group_by': 'divisi'}"/>
@@ -63,6 +67,7 @@
                     <group>
                         <group string="Pengemasan"><field name="jumlah_porsi_katering"/><field name="jenis_kemasan"/>
                             <field name="isi_paket"/><field name="catatan_packing"/>
+                            <field name="catatan_revisi_operasional" invisible="not catatan_revisi_operasional"/>
                         </group>
                         <group string="Penyediaan"><field name="tanggal_penyediaan"/><field name="jam_penyediaan" widget="float_time"/>
                             <field name="cara_serah"/><field name="status_administrasi"/><field name="waktu_pembaruan"/>
@@ -79,6 +84,10 @@
                 <field name="name"/><field name="jenis_kemasan"/>
                 <field name="jam_penyediaan" string="Mulai pukul (WIB)" filter_domain="[('jam_penyediaan','&gt;=',self)]"/>
                 <field name="jam_akhir_pencarian" filter_domain="[('jam_penyediaan','&lt;',self)]"/>
+                <filter name="hari_ini" string="Hari Ini" domain="[('tanggal_penyediaan', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="besok" string="Besok" domain="[('tanggal_penyediaan', '=', (context_today() + relativedelta(days=1)).strftime('%Y-%m-%d'))]"/>
+                <filter name="mulai_hari_ini" string="Mulai Hari Ini" domain="[('tanggal_penyediaan', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
                 <filter name="tanggal" string="Tanggal Penyediaan" date="tanggal_penyediaan"/>
                 <filter name="berubah" string="Berubah" domain="[('status_administrasi','=','berubah')]"/>
                 <group string="Kelompokkan">

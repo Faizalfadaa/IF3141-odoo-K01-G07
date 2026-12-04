@@ -37,6 +37,10 @@
     <menuitem id="menu_isi_menu" name="Daftar Menu" parent="menu_administrasi_pesanan"
               action="action_menu" sequence="40" groups="group_dalaraos_admin"/>
     <menuitem id="menu_dapur" name="Informasi Dapur" parent="menu_dalaraos_root"
+              sequence="20" groups="group_dalaraos_dapur"/>
+    <menuitem id="menu_pesanan_dapur" name="Pesanan Dapur" parent="menu_dapur"
+              action="action_pesanan_dapur" sequence="10" groups="group_dalaraos_dapur"/>
+    <menuitem id="menu_rekap_dapur" name="Rekap Produksi" parent="menu_dapur"
               action="action_rekap_dapur" sequence="20" groups="group_dalaraos_dapur"/>
     <menuitem id="menu_packing" name="Rincian Packing" parent="menu_dalaraos_root"
               action="action_rincian_packing" sequence="20" groups="group_dalaraos_packing"/>

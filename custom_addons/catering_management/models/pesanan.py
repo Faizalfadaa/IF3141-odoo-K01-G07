@@ -54,6 +54,7 @@ class Pesanan(models.Model):
                                           default="draf", readonly=True, copy=False, index=True)
     waktu_konfirmasi = fields.Datetime(readonly=True, copy=False)
     waktu_pembaruan = fields.Datetime(readonly=True, copy=False)
+    catatan_revisi_operasional = fields.Text(readonly=True, copy=False)
     dibuat_oleh = fields.Many2one("res.users", string="Dicatat oleh", readonly=True, copy=False)
     waktu_pencatatan = fields.Datetime(string="Waktu Pencatatan", readonly=True, copy=False)
     kapasitas_id = fields.Many2one("catering.capacity.slot", string="Rentang Kapasitas", compute="_compute_kapasitas")
@@ -66,7 +67,7 @@ class Pesanan(models.Model):
 
     _KOLOM_SISTEM = {
         "name", "dibuat_oleh", "waktu_pencatatan", "waktu_konfirmasi", "waktu_pembaruan",
-        "status_administrasi", "tanggal_penyediaan", "jam_penyediaan", "slot_jam",
+        "status_administrasi", "tanggal_penyediaan", "jam_penyediaan", "slot_jam", "catatan_revisi_operasional",
     }
 
     @api.depends("tanggal_waktu_penyediaan")
@@ -223,7 +224,10 @@ class Pesanan(models.Model):
         self.flush_recordset()
         self.detail_ids.flush_recordset()
         self._slot_operasional_semua()._catat_puncak()
-        for model in ("catering.rekap.dapur", "catering.rincian.packing", "catering.pembatalan.operasional"):
+        for model in (
+            "catering.rekap.dapur", "catering.pesanan.dapur",
+            "catering.rincian.packing", "catering.pembatalan.operasional",
+        ):
             self.env[model].invalidate_model()
 
     def _periksa_konfirmasi(self):

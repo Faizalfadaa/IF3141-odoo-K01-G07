@@ -65,6 +65,10 @@
                 <field name="name" string="Nomor / Pelanggan"
                        filter_domain="['|', ('name', 'ilike', self), ('pelanggan_id.name', 'ilike', self)]"/>
                 <field name="detail_ids" string="Menu" filter_domain="[('detail_ids.menu_id.name', 'ilike', self)]"/>
+                <filter name="hari_ini" string="Hari Ini" domain="[('tanggal_penyediaan', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="besok" string="Besok" domain="[('tanggal_penyediaan', '=', (context_today() + relativedelta(days=1)).strftime('%Y-%m-%d'))]"/>
+                <filter name="mulai_hari_ini" string="Mulai Hari Ini" domain="[('tanggal_penyediaan', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
                 <filter name="penyediaan" string="Tanggal Penyediaan" date="tanggal_penyediaan"/>
                 <separator/>
                 <filter name="draf" string="Draf" domain="[('status_administrasi', '=', 'draf')]"/>

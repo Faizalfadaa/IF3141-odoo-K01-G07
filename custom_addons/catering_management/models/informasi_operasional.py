@@ -55,6 +55,7 @@ class RincianPacking(models.Model):
     catatan_packing = fields.Text(readonly=True)
     status_administrasi = fields.Selection(STATUS_PESANAN, string="Status", readonly=True)
     waktu_pembaruan = fields.Datetime(readonly=True)
+    catatan_revisi_operasional = fields.Text(string="Perubahan Terakhir", readonly=True)
 
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)
@@ -63,6 +64,7 @@ class RincianPacking(models.Model):
             SELECT pesanan.id, pesanan.name, pesanan.tanggal_penyediaan, pesanan.jam_penyediaan,
                    pesanan.jumlah_porsi_katering, pesanan.jenis_kemasan, pesanan.cara_serah,
                    pesanan.catatan_packing, pesanan.status_administrasi, pesanan.waktu_pembaruan,
+                   pesanan.catatan_revisi_operasional,
                    string_agg(menu.name || ': ' || detail.jumlah_porsi || ' porsi', E'\n'
                               ORDER BY menu.name) AS isi_paket
             FROM catering_pesanan pesanan

@@ -38,3 +38,4 @@ access_pembatalan_dapur,pembatalan dapur,model_catering_pembatalan_operasional,g
 access_pembatalan_packing,pembatalan packing,model_catering_pembatalan_operasional,group_dalaraos_packing,1,0,0,0
 access_mock_orders_legacy,legacy mock orders,model_catering_capacity_mock_order,base.group_system,1,0,0,0
 access_mock_lines_legacy,legacy mock lines,model_catering_capacity_mock_order_line,base.group_system,1,0,0,0
+access_pesanan_operasional_dapur,pesanan dapur,model_catering_pesanan_dapur,group_dalaraos_dapur,1,0,0,0
