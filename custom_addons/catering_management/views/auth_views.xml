@@ -8,6 +8,9 @@
                 <sheet>
                     <h2>Selamat datang di Sistem Warung Dalaraos</h2>
                     <group><field name="nama"/><field name="peran"/></group>
+                    <group string="Pesanan Hari Ini" groups="catering_management.group_dalaraos_admin">
+                        <field name="pesanan_hari_ini"/><field name="porsi_hari_ini"/>
+                    </group>
                 </sheet>
             </form>
         </field>

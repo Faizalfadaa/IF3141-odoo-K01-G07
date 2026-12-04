@@ -1,7 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_ubah_pesanan_wizard_admin,ubah pesanan wizard admin,model_catering_ubah_pesanan_wizard,group_dalaraos_admin,1,1,1,1
-access_ubah_pesanan_wizard_kepala,ubah pesanan wizard kepala kantor,model_catering_ubah_pesanan_wizard,group_dalaraos_kepala_kantor,1,1,1,1
-access_ubah_pesanan_baris_admin,ubah pesanan baris admin,model_catering_ubah_pesanan_wizard_baris,group_dalaraos_admin,1,1,1,1
-access_ubah_pesanan_baris_kepala,ubah pesanan baris kepala kantor,model_catering_ubah_pesanan_wizard_baris,group_dalaraos_kepala_kantor,1,1,1,1
-access_batal_pesanan_wizard_admin,batal pesanan wizard admin,model_catering_batal_pesanan_wizard,group_dalaraos_admin,1,1,1,1
-access_batal_pesanan_wizard_kepala,batal pesanan wizard kepala kantor,model_catering_batal_pesanan_wizard,group_dalaraos_kepala_kantor,1,1,1,1

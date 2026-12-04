@@ -3,7 +3,7 @@
     <!-- 1. Menu Root Aplikasi Warung Dalaraos di App Switcher (kiri atas) -->
     <menuitem id="menu_dalaraos_root"
               name="Warung Dalaraos"
-              groups="base.group_user"
+              groups="group_dalaraos_admin,group_dalaraos_kepala_kantor,group_dalaraos_direktur,group_dalaraos_dapur,group_dalaraos_packing"
               sequence="10"/>
 
     <menuitem id="menu_dalaraos_beranda" name="Beranda" parent="menu_dalaraos_root"
@@ -26,4 +26,20 @@
 
     <menuitem id="menu_dalaraos_log" name="Log Akses" parent="menu_dalaraos_admin_section"
               action="action_log_akses" groups="group_dalaraos_kepala_kantor" sequence="20"/>
+    <menuitem id="menu_administrasi_pesanan" name="Pesanan" parent="menu_dalaraos_root" sequence="10"
+              groups="group_dalaraos_admin,group_dalaraos_kepala_kantor"/>
+    <menuitem id="menu_daftar_pesanan" name="Daftar Pesanan" parent="menu_administrasi_pesanan"
+              action="action_pesanan" sequence="10" groups="group_dalaraos_admin,group_dalaraos_kepala_kantor"/>
+    <menuitem id="menu_catat_pesanan" name="Catat Pesanan Baru" parent="menu_administrasi_pesanan"
+              action="action_catat_pesanan" sequence="20" groups="group_dalaraos_admin"/>
+    <menuitem id="menu_pelanggan" name="Pelanggan" parent="menu_administrasi_pesanan"
+              action="action_pelanggan" sequence="30" groups="group_dalaraos_admin,group_dalaraos_kepala_kantor"/>
+    <menuitem id="menu_isi_menu" name="Daftar Menu" parent="menu_administrasi_pesanan"
+              action="action_menu" sequence="40" groups="group_dalaraos_admin"/>
+    <menuitem id="menu_dapur" name="Informasi Dapur" parent="menu_dalaraos_root"
+              action="action_rekap_dapur" sequence="20" groups="group_dalaraos_dapur"/>
+    <menuitem id="menu_packing" name="Rincian Packing" parent="menu_dalaraos_root"
+              action="action_rincian_packing" sequence="20" groups="group_dalaraos_packing"/>
+    <menuitem id="menu_pembatalan" name="Pemberitahuan Pembatalan" parent="menu_dalaraos_root"
+              action="action_pembatalan_operasional" sequence="25" groups="group_dalaraos_dapur,group_dalaraos_packing"/>
 </odoo>

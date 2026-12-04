@@ -1,0 +1,58 @@
+<odoo>
+    <record id="view_catat_pesanan_form" model="ir.ui.view">
+        <field name="name">catering.catat.wizard.form</field><field name="model">catering.catat.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <header><field name="tahap" widget="statusbar" readonly="1"/></header>
+                <group string="Data Pelanggan" invisible="tahap != 'pelanggan'">
+                    <field name="pelanggan_id" required="tahap == 'pelanggan'" options="{'no_quick_create': True}"/>
+                    <field name="cara_serah" required="tahap == 'pelanggan'"/>
+                    <field name="alamat_pengantaran" invisible="cara_serah != 'diantar'"
+                           required="tahap == 'pelanggan' and cara_serah == 'diantar'"/>
+                </group>
+                <group string="Menu dan Kemasan" invisible="tahap != 'menu'">
+                    <field name="jumlah_porsi_katering" required="tahap == 'menu'"/>
+                    <field name="jenis_kemasan" required="tahap == 'menu'"/>
+                </group>
+                <field name="baris_ids" invisible="tahap != 'menu'">
+                    <tree editable="bottom"><field name="menu_id" options="{'no_create': True}"/><field name="jumlah_porsi"/></tree>
+                </field>
+                <group string="Jadwal Penyediaan" invisible="tahap != 'jadwal'">
+                    <field name="tanggal_penyediaan" required="tahap == 'jadwal'"/>
+                    <field name="jam_penyediaan" widget="float_time" required="tahap == 'jadwal'"/>
+                    <field name="catatan_khusus"/>
+                    <field name="catatan_produksi" placeholder="Khusus dapur. Jangan masukkan data pribadi pelanggan."/>
+                    <field name="catatan_packing" placeholder="Khusus packing. Jangan masukkan data pribadi pelanggan."/>
+                </group>
+                <footer>
+                    <button name="action_menu" type="object" string="Lanjut ke Menu" class="btn-primary" invisible="tahap != 'pelanggan'"/>
+                    <button name="action_jadwal" type="object" string="Lanjut ke Jadwal" class="btn-primary" invisible="tahap != 'menu'"/>
+                    <button name="action_simpan_draf" type="object" string="Simpan sebagai Draf" class="btn-primary" invisible="tahap != 'jadwal'"/>
+                    <button name="action_kembali" type="object" string="Kembali" invisible="tahap == 'pelanggan'"/>
+                    <button string="Batal" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_catat_pesanan" model="ir.actions.act_window">
+        <field name="name">Catat Pesanan Baru</field><field name="res_model">catering.catat.wizard</field>
+        <field name="view_mode">form</field><field name="target">new</field>
+    </record>
+    <record id="view_konfirmasi_pesanan_form" model="ir.ui.view">
+        <field name="name">catering.konfirmasi.wizard.form</field><field name="model">catering.konfirmasi.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="alert alert-success" role="alert">Data pesanan lengkap dan lolos pemeriksaan.</div>
+                <group>
+                    <field name="pesanan_id"/><field name="info_kapasitas"/>
+                    <field name="diperiksa"/>
+                </group>
+                <footer>
+                    <button name="action_konfirmasi" type="object" string="Konfirmasi Pesanan" class="btn-primary"
+                            invisible="not diperiksa" confirm="Konfirmasikan pesanan ini untuk Dapur dan Packing?"/>
+                    <button string="Kembali" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

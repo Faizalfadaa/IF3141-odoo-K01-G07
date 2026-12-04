@@ -12,7 +12,7 @@ class BatalPesananWizard(models.TransientModel):
 
     def action_batalkan(self):
         self.ensure_one()
-        self.pesanan_id.batalkan(self.alasan)
+        self.pesanan_id._batalkan_disetujui(self.alasan)
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",

@@ -1,0 +1,126 @@
+<odoo>
+    <record id="view_pelanggan_tree" model="ir.ui.view">
+        <field name="name">catering.pelanggan.tree</field>
+        <field name="model">catering.pelanggan</field>
+        <field name="arch" type="xml">
+            <tree><field name="name"/><field name="nomor_telepon"/></tree>
+        </field>
+    </record>
+    <record id="view_pelanggan_form" model="ir.ui.view">
+        <field name="name">catering.pelanggan.form</field>
+        <field name="model">catering.pelanggan</field>
+        <field name="arch" type="xml">
+            <form><sheet><group><field name="name"/><field name="nomor_telepon"/></group></sheet></form>
+        </field>
+    </record>
+    <record id="action_pelanggan" model="ir.actions.act_window">
+        <field name="name">Pelanggan</field><field name="res_model">catering.pelanggan</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <record id="view_menu_tree" model="ir.ui.view">
+        <field name="name">catering.menu.tree</field><field name="model">catering.menu</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom"><field name="name"/><field name="kelompok_menu"/><field name="aktif"/></tree>
+        </field>
+    </record>
+    <record id="action_menu" model="ir.actions.act_window">
+        <field name="name">Daftar Menu</field><field name="res_model">catering.menu</field>
+        <field name="view_mode">tree</field>
+    </record>
+    <record id="view_aturan_form" model="ir.ui.view">
+        <field name="name">catering.aturan.penerimaan.form</field><field name="model">catering.aturan.penerimaan</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0">
+                <sheet>
+                    <group string="Batas Penerimaan"><field name="hari_sebelum"/><field name="jam_batas" widget="float_time"/></group>
+                    <group string="Jenis Kemasan"><field name="kemasan_dus"/><field name="kemasan_tampah"/></group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_aturan_penerimaan" model="ir.actions.act_window">
+        <field name="name">Aturan Penerimaan</field><field name="res_model">catering.aturan.penerimaan</field>
+        <field name="view_mode">form</field><field name="res_id" ref="aturan_penerimaan_default"/>
+    </record>
+
+    <record id="view_pesanan_tree" model="ir.ui.view">
+        <field name="name">catering.pesanan.tree</field><field name="model">catering.pesanan</field>
+        <field name="arch" type="xml">
+            <tree create="0" delete="0" decoration-warning="status_administrasi == 'berubah'"
+                  decoration-muted="status_administrasi == 'dibatalkan'">
+                <header>
+                    <button name="%(action_catat_pesanan)d" type="action" string="Catat Pesanan Baru"
+                            display="always" groups="catering_management.group_dalaraos_admin" class="btn-primary"/>
+                </header>
+                <field name="name"/><field name="pelanggan_id"/><field name="tanggal_penyediaan"/>
+                <field name="jam_penyediaan" widget="float_time"/><field name="jumlah_porsi_katering"/>
+                <field name="jenis_kemasan"/><field name="status_administrasi" widget="badge"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_pesanan_search" model="ir.ui.view">
+        <field name="name">catering.pesanan.search</field><field name="model">catering.pesanan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Nomor / Pelanggan"
+                       filter_domain="['|', ('name', 'ilike', self), ('pelanggan_id.name', 'ilike', self)]"/>
+                <field name="detail_ids" string="Menu" filter_domain="[('detail_ids.menu_id.name', 'ilike', self)]"/>
+                <filter name="penyediaan" string="Tanggal Penyediaan" date="tanggal_penyediaan"/>
+                <separator/>
+                <filter name="draf" string="Draf" domain="[('status_administrasi', '=', 'draf')]"/>
+                <filter name="konfirmasi" string="Terkonfirmasi" domain="[('status_administrasi', '=', 'terkonfirmasi')]"/>
+                <filter name="berubah" string="Berubah" domain="[('status_administrasi', '=', 'berubah')]"/>
+                <filter name="dibatalkan" string="Dibatalkan" domain="[('status_administrasi', '=', 'dibatalkan')]"/>
+            </search>
+        </field>
+    </record>
+    <record id="view_pesanan_form" model="ir.ui.view">
+        <field name="name">catering.pesanan.form</field><field name="model">catering.pesanan</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_periksa_pesanan" type="object" string="Periksa Pesanan"
+                            class="btn-primary" groups="catering_management.group_dalaraos_admin" invisible="status_administrasi != 'draf'"/>
+                    <button name="action_ubah_pesanan" type="object" string="Ubah Pesanan"
+                            groups="catering_management.group_dalaraos_admin,catering_management.group_dalaraos_kepala_kantor" invisible="status_administrasi == 'dibatalkan'"/>
+                    <button name="action_batalkan_pesanan" type="object" string="Batalkan Pesanan"
+                            groups="catering_management.group_dalaraos_admin,catering_management.group_dalaraos_kepala_kantor" invisible="status_administrasi == 'dibatalkan'"/>
+                    <field name="status_administrasi" widget="statusbar" statusbar_visible="draf,terkonfirmasi,berubah"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <div class="alert alert-info" role="alert" invisible="status_administrasi == 'dibatalkan'">
+                        <field name="info_kapasitas" nolabel="1"/>
+                    </div>
+                    <group>
+                        <group string="Pelanggan"><field name="pelanggan_id"/><field name="nomor_telepon_pelanggan"/>
+                            <field name="cara_serah"/>
+                            <field name="alamat_pengantaran" invisible="cara_serah != 'diantar'"/>
+                        </group>
+                        <group string="Jadwal dan Kemasan">
+                            <field name="tanggal_penyediaan"/><field name="jam_penyediaan" widget="float_time"/>
+                            <field name="jumlah_porsi_katering"/><field name="jenis_kemasan"/>
+                            <field name="dibuat_oleh"/><field name="waktu_pencatatan"/><field name="waktu_pembaruan"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Menu"><field name="detail_ids"><tree><field name="menu_id"/><field name="jumlah_porsi"/></tree></field></page>
+                        <page string="Catatan"><group><field name="catatan_khusus"/><field name="catatan_produksi"/><field name="catatan_packing"/></group></page>
+                        <page string="Riwayat Pesanan">
+                            <field name="riwayat_ids">
+                                <tree create="0" edit="0" delete="0">
+                                    <field name="waktu_perubahan"/><field name="jenis_tindakan"/>
+                                    <field name="ringkasan_perubahan"/><field name="alasan"/><field name="dicatat_oleh"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_pesanan" model="ir.actions.act_window">
+        <field name="name">Daftar Pesanan</field><field name="res_model">catering.pesanan</field>
+        <field name="view_mode">tree,form</field><field name="search_view_id" ref="view_pesanan_search"/>
+    </record>
+</odoo>

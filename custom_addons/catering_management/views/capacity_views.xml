@@ -1,157 +1,92 @@
 <odoo>
     <record id="view_capacity_slot_tree" model="ir.ui.view">
-        <field name="name">catering.capacity.slot.tree</field>
-        <field name="model">catering.capacity.slot</field>
+        <field name="name">catering.capacity.slot.tree</field><field name="model">catering.capacity.slot</field>
         <field name="arch" type="xml">
-            <tree string="Kapasitas Pesanan"
-                  decoration-warning="status_kapasitas == 'mendekati_batas'"
-                  decoration-danger="status_kapasitas == 'penuh'">
+            <tree create="0" edit="0" delete="0" decoration-warning="status_kapasitas == 'mendekati_batas'"
+                  decoration-danger="status_kapasitas == 'penuh'" decoration-muted="not aktif">
+                <header><button name="%(action_atur_kapasitas)d" type="action" string="Atur Batas Kapasitas"
+                                display="always" class="btn-primary" groups="catering_management.group_dalaraos_direktur"/></header>
                 <field name="tanggal_berlaku"/>
-                <field name="mulai_rentang" widget="float_time"/>
-                <field name="akhir_rentang" widget="float_time"/>
-                <field name="batas_porsi"/>
-                <field name="porsi_terpakai"/>
-                <field name="sisa_kapasitas"/>
-                <field name="pemanfaatan_persen"/>
-                <field name="status_kapasitas" widget="badge"/>
-                <field name="data_contoh" optional="hide"/>
+                <field name="mulai_rentang" widget="float_time"/><field name="akhir_rentang" widget="float_time"/>
+                <field name="jumlah_pesanan_aktif"/><field name="batas_porsi"/><field name="porsi_terpakai"/>
+                <field name="sisa_kapasitas"/><field name="pemanfaatan_persen"/><field name="status_kapasitas" widget="badge"/>
+                <field name="aktif" column_invisible="1"/>
             </tree>
         </field>
     </record>
-
-    <record id="view_capacity_slot_form" model="ir.ui.view">
-        <field name="name">catering.capacity.slot.form</field>
-        <field name="model">catering.capacity.slot</field>
+    <record id="view_capacity_slot_search" model="ir.ui.view">
+        <field name="name">catering.capacity.slot.search</field><field name="model">catering.capacity.slot</field>
         <field name="arch" type="xml">
-            <form string="Pengaturan Batas Kapasitas">
+            <search>
+                <field name="tanggal_berlaku"/><filter name="tanggal" string="Tanggal Berlaku" date="tanggal_berlaku"/>
+                <filter name="aktif" string="Aktif" domain="[('aktif','=',True)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="view_capacity_slot_form" model="ir.ui.view">
+        <field name="name">catering.capacity.slot.form</field><field name="model">catering.capacity.slot</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0" string="Kapasitas Penerimaan">
                 <header>
-                    <field name="status_kapasitas" widget="statusbar"
-                           statusbar_visible="tersedia,mendekati_batas,penuh"/>
+                    <button name="%(action_atur_kapasitas)d" type="action" string="Ubah Pengaturan"
+                            context="{'default_kapasitas_id': id}" class="btn-primary" groups="catering_management.group_dalaraos_direktur"/>
+                    <field name="status_kapasitas" widget="statusbar"/>
                 </header>
                 <sheet>
-                    <div class="oe_title">
-                        <h1><field name="name"/></h1>
-                    </div>
-                    <div class="alert alert-warning" role="alert"
-                         invisible="status_kapasitas != 'mendekati_batas'">
-                        <field name="pesan_peringatan" nolabel="1"/>
-                    </div>
-                    <div class="alert alert-danger" role="alert"
-                         invisible="status_kapasitas != 'penuh'">
-                        <field name="pesan_peringatan" nolabel="1"/>
-                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <div class="alert alert-warning" role="alert" invisible="status_kapasitas != 'mendekati_batas'"><field name="pesan_peringatan" nolabel="1"/></div>
+                    <div class="alert alert-danger" role="alert" invisible="status_kapasitas != 'penuh'"><field name="pesan_peringatan" nolabel="1"/></div>
                     <group>
-                        <group string="Pengaturan">
-                            <field name="tanggal_berlaku"/>
-                            <field name="mulai_rentang" widget="float_time"/>
-                            <field name="akhir_rentang" widget="float_time"/>
-                            <field name="batas_porsi"/>
-                            <field name="ambang_peringatan_persen"/>
-                            <field name="aktif"/>
-                            <field name="data_contoh" readonly="1"/>
+                        <group string="Pengaturan"><field name="tanggal_berlaku"/><field name="mulai_rentang" widget="float_time"/><field name="akhir_rentang" widget="float_time"/>
+                            <field name="batas_porsi"/><field name="ambang_peringatan_persen"/><field name="aktif"/>
                         </group>
-                        <group string="Kapasitas saat ini">
-                            <field name="jumlah_pesanan_aktif"/>
-                            <field name="porsi_terpakai"/>
-                            <field name="sisa_kapasitas"/>
-                            <field name="pemanfaatan_persen"/>
-                            <field name="pesan_peringatan"/>
+                        <group string="Pemanfaatan"><field name="jumlah_pesanan_aktif"/><field name="porsi_terpakai"/><field name="sisa_kapasitas"/>
+                            <field name="pemanfaatan_persen"/><field name="pernah_mendekati_batas"/><field name="pernah_penuh"/>
                         </group>
                     </group>
                     <notebook>
-                        <page string="Rekap Menu">
-                            <field name="ringkasan_menu" nolabel="1"/>
-                        </page>
-                        <page string="Pesanan Mock">
-                            <field name="pesanan_mock_ids" readonly="1">
-                                <tree>
-                                    <field name="name"/>
-                                    <field name="jumlah_porsi_katering"/>
-                                    <field name="status_administrasi" widget="badge"/>
-                                    <field name="data_contoh" optional="hide"/>
-                                </tree>
-                            </field>
-                        </page>
+                        <page string="Rekap Menu"><field name="ringkasan_menu" nolabel="1"/></page>
                         <page string="Riwayat Pengaturan">
-                            <field name="riwayat_ids" readonly="1">
-                                <tree>
-                                    <field name="waktu_perubahan"/>
-                                    <field name="aksi"/>
-                                    <field name="diubah_oleh"/>
-                                    <field name="nilai_sebelum"/>
-                                    <field name="nilai_sesudah"/>
-                                </tree>
-                            </field>
+                            <field name="riwayat_ids"><tree create="0" edit="0" delete="0">
+                                <field name="waktu_perubahan"/><field name="aksi"/><field name="diubah_oleh"/><field name="nilai_sebelum"/><field name="nilai_sesudah"/>
+                            </tree></field>
                         </page>
                     </notebook>
                 </sheet>
             </form>
         </field>
     </record>
-
     <record id="action_capacity_slots" model="ir.actions.act_window">
-        <field name="name">Kapasitas Penerimaan</field>
-        <field name="res_model">catering.capacity.slot</field>
-        <field name="view_mode">tree,form</field>
+        <field name="name">Kapasitas Penerimaan</field><field name="res_model">catering.capacity.slot</field>
+        <field name="view_mode">tree,form</field><field name="domain">[('data_contoh','=',False)]</field>
+        <field name="search_view_id" ref="view_capacity_slot_search"/>
     </record>
-
     <record id="view_capacity_summary_wizard_form" model="ir.ui.view">
-        <field name="name">catering.capacity.summary.wizard.form</field>
-        <field name="model">catering.capacity.summary.wizard</field>
+        <field name="name">catering.capacity.summary.wizard.form</field><field name="model">catering.capacity.summary.wizard</field>
         <field name="arch" type="xml">
             <form string="Ringkasan Pesanan dan Kapasitas">
                 <sheet>
-                    <div class="alert alert-info" role="alert">
-                        <strong>DEMO / MOCK:</strong>
-                        Ringkasan ini memakai data pesanan contoh, bukan data pesanan operasional.
-                    </div>
                     <group>
-                        <group>
-                            <field name="tanggal"/>
-                            <field name="sumber_data"/>
-                        </group>
-                        <group string="Ringkasan tanggal">
-                            <field name="jumlah_pesanan_aktif"/>
-                            <field name="total_porsi_aktif"/>
-                            <field name="total_batas_kapasitas"/>
-                            <field name="total_sisa_kapasitas"/>
-                            <field name="pemanfaatan_persen"/>
+                        <group string="Periode"><field name="tanggal"/><field name="tanggal_akhir" placeholder="Satu hari"/></group>
+                        <group string="Ringkasan Kapasitas">
+                            <field name="jumlah_pesanan_aktif"/><field name="total_porsi_aktif"/><field name="total_batas_kapasitas"/>
+                            <field name="total_sisa_kapasitas"/><field name="pemanfaatan_persen"/><field name="porsi_tanpa_slot"/>
                         </group>
                     </group>
-                    <group string="Rekap porsi per menu">
-                        <field name="rekap_menu" nolabel="1"/>
-                    </group>
-                    <group string="Beban per rentang waktu">
-                        <field name="kapasitas_ids" nolabel="1" readonly="1">
-                            <tree decoration-warning="status_kapasitas == 'mendekati_batas'"
-                                  decoration-danger="status_kapasitas == 'penuh'">
-                                <field name="mulai_rentang" widget="float_time"/>
-                                <field name="akhir_rentang" widget="float_time"/>
-                                <field name="jumlah_pesanan_aktif"/>
-                                <field name="porsi_terpakai"/>
-                                <field name="batas_porsi"/>
-                                <field name="sisa_kapasitas"/>
-                                <field name="pemanfaatan_persen"/>
-                                <field name="status_kapasitas" widget="badge"/>
-                            </tree>
-                        </field>
-                    </group>
+                    <separator string="Beban per Rentang Waktu"/>
+                    <div class="table-responsive"><field name="ringkasan_rentang" nolabel="1"/></div>
+                    <separator string="Rekap Porsi per Menu"/>
+                    <field name="rekap_menu" nolabel="1"/>
                 </sheet>
                 <footer>
-                    <button name="action_load_mock_data" type="object"
-                            string="Muat Data Contoh" class="btn-primary"/>
-                    <button name="action_view_slots" type="object"
-                            string="Lihat Rentang Waktu" class="btn-secondary"/>
-                    <button string="Tutup" special="cancel" class="btn-link"/>
+                    <button name="action_view_slots" type="object" string="Lihat Rentang Waktu" class="btn-secondary"/>
+                    <button string="Tutup" special="cancel"/>
                 </footer>
             </form>
         </field>
     </record>
-
     <record id="action_capacity_summary" model="ir.actions.act_window">
-        <field name="name">Ringkasan Operasional (Mock)</field>
-        <field name="res_model">catering.capacity.summary.wizard</field>
-        <field name="view_mode">form</field>
-        <field name="target">new</field>
+        <field name="name">Ringkasan Operasional</field><field name="res_model">catering.capacity.summary.wizard</field>
+        <field name="view_mode">form</field><field name="target">new</field>
     </record>
 </odoo>
