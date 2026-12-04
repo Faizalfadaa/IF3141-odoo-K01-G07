@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pesanan_tree" model="ir.ui.view">
+        <field name="name">catering.pesanan.tree</field>
+        <field name="model">catering.pesanan</field>
+        <field name="arch" type="xml">
+            <tree string="Pesanan Katering" decoration-muted="status_administrasi == 'dibatalkan'">
+                <field name="no_pesanan"/>
+                <field name="pelanggan_id"/>
+                <field name="tanggal_waktu_penyediaan"/>
+                <field name="jumlah_porsi_katering"/>
+                <field name="cara_serah"/>
+                <field name="jenis_kemasan"/>
+                <field name="status_administrasi" widget="badge"/>
+                <field name="dibuat_oleh" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_pesanan_form" model="ir.ui.view">
+        <field name="name">catering.pesanan.form</field>
+        <field name="model">catering.pesanan</field>
+        <field name="arch" type="xml">
+            <form string="Pencatatan Pesanan Katering">
+                <header>
+                    <button name="action_simpan_draf" type="object" string="Simpan sebagai Draf"
+                            class="btn-primary" invisible="not id"/>
+                    <button name="action_validasi_pesanan" type="object" string="Periksa Data"
+                            class="btn-secondary" invisible="not id"/>
+                    <field name="status_administrasi" widget="statusbar"
+                           statusbar_visible="draf,terkonfirmasi,berubah,dibatalkan"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="no_pesanan" string="Nomor Pesanan"/>
+                        <h1><field name="no_pesanan" readonly="1"/></h1>
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="status_administrasi != 'draf'">
+                        Pesanan baru disimpan sebagai Draf dan belum dianggap terkonfirmasi.
+                    </div>
+                    <notebook>
+                        <page string="1. Pelanggan dan Penerimaan">
+                            <group>
+                                <group string="Identitas Pelanggan">
+                                    <field name="pelanggan_id" options="{'no_open': False}"/>
+                                </group>
+                                <group string="Cara Penerimaan">
+                                    <field name="cara_serah"/>
+                                    <field name="alamat_pengantaran"
+                                           invisible="cara_serah != 'diantar'"
+                                           required="cara_serah == 'diantar'"
+                                           placeholder="Masukkan alamat pengantaran lengkap"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="2. Menu dan Kemasan">
+                            <group>
+                                <group>
+                                    <field name="jumlah_porsi_katering"/>
+                                    <field name="jenis_kemasan"/>
+                                </group>
+                                <group>
+                                    <p class="text-muted">
+                                        Jumlah porsi katering adalah jumlah sajian untuk orang,
+                                        bukan penjumlahan seluruh komponen menu.
+                                    </p>
+                                </group>
+                            </group>
+                            <field name="detail_ids" nolabel="1">
+                                <tree editable="bottom">
+                                    <field name="menu_id"/>
+                                    <field name="jumlah_porsi"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="3. Jadwal dan Catatan">
+                            <group>
+                                <group string="Jadwal Penyediaan">
+                                    <field name="tanggal_waktu_penyediaan"/>
+                                </group>
+                                <group string="Catatan Pesanan">
+                                    <field name="catatan_khusus"
+                                           placeholder="Contoh: tanpa sambal atau catatan produksi lainnya"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Informasi Pencatatan" invisible="not id">
+                            <group>
+                                <field name="waktu_pencatatan" readonly="1"/>
+                                <field name="dibuat_oleh" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pesanan" model="ir.actions.act_window">
+        <field name="name">Pesanan Katering</field>
+        <field name="res_model">catering.pesanan</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'default_status_administrasi': 'draf'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Catat pesanan katering baru</p>
+            <p>Pesanan baru akan memperoleh nomor unik dan disimpan dengan status Draf.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_dalaraos_pesanan" name="Pesanan"
+              parent="menu_dalaraos_root" sequence="20"
+              groups="group_dalaraos_admin,group_dalaraos_kepala_kantor"/>
+    <menuitem id="menu_dalaraos_daftar_pesanan" name="Pesanan Katering"
+              parent="menu_dalaraos_pesanan" action="action_pesanan" sequence="10"
+              groups="group_dalaraos_admin,group_dalaraos_kepala_kantor"/>
+</odoo>
