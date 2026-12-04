@@ -3,7 +3,7 @@
         <field name="name">catering.pelanggan.tree</field>
         <field name="model">catering.pelanggan</field>
         <field name="arch" type="xml">
-            <tree><field name="name"/><field name="nomor_telepon"/></tree>
+            <tree><field name="id_pelanggan" optional="hide"/><field name="name"/><field name="nomor_telepon"/></tree>
         </field>
     </record>
     <record id="view_pelanggan_form" model="ir.ui.view">
@@ -20,7 +20,7 @@
     <record id="view_menu_tree" model="ir.ui.view">
         <field name="name">catering.menu.tree</field><field name="model">catering.menu</field>
         <field name="arch" type="xml">
-            <tree editable="bottom"><field name="name"/><field name="kelompok_menu"/><field name="aktif"/></tree>
+            <tree editable="bottom"><field name="id_menu" optional="hide"/><field name="name"/><field name="kelompok_menu"/><field name="aktif"/></tree>
         </field>
     </record>
     <record id="action_menu" model="ir.actions.act_window">
@@ -81,6 +81,8 @@
                 <header>
                     <button name="action_periksa_pesanan" type="object" string="Periksa Pesanan"
                             class="btn-primary" groups="catering_management.group_dalaraos_admin" invisible="status_administrasi != 'draf'"/>
+                    <button name="action_validasi_pesanan" type="object" string="Validasi Data"
+                            groups="catering_management.group_dalaraos_admin" invisible="status_administrasi != 'draf'"/>
                     <button name="action_ubah_pesanan" type="object" string="Ubah Pesanan"
                             groups="catering_management.group_dalaraos_admin,catering_management.group_dalaraos_kepala_kantor" invisible="status_administrasi == 'dibatalkan'"/>
                     <button name="action_batalkan_pesanan" type="object" string="Batalkan Pesanan"

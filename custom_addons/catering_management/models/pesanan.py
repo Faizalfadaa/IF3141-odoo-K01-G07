@@ -239,6 +239,20 @@ class Pesanan(models.Model):
             raise UserError(_("Belum ada batas kapasitas untuk jadwal ini. Hubungi Direktur Operasional."))
         return True
 
+    def action_validasi_pesanan(self):
+        self.ensure_one()
+        self.check_access_rights("read")
+        self.check_access_rule("read")
+        self._validasi_data()
+        return {
+            "type": "ir.actions.client", "tag": "display_notification",
+            "params": {
+                "title": _("Data Pesanan Valid"),
+                "message": _("Seluruh data pesanan sudah lengkap dan wajar."),
+                "type": "success",
+            },
+        }
+
     def action_periksa_pesanan(self):
         self._periksa_konfirmasi()
         return {

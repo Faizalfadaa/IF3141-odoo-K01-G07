@@ -11,11 +11,13 @@ class DetailPesanan(models.Model):
     _description = "Isi Pesanan Katering"
     _rec_name = "menu_id"
 
+    id_detail = fields.Char(string="ID Detail", readonly=True, copy=False, index=True)
     pesanan_id = fields.Many2one("catering.pesanan", required=True, index=True, ondelete="cascade")
     menu_id = fields.Many2one("catering.menu", string="Menu", required=True, ondelete="restrict")
     jumlah_porsi = fields.Integer(string="Porsi Menu", required=True, default=1)
 
     _sql_constraints = [
+        ("kode_unik", "UNIQUE(id_detail)", "ID detail harus unik."),
         ("porsi_positif", "CHECK(jumlah_porsi > 0)", "Porsi menu harus berupa bilangan bulat positif."),
         ("menu_unik", "UNIQUE(pesanan_id, menu_id)", "Satu menu hanya boleh muncul satu kali dalam pesanan."),
     ]
@@ -27,10 +29,15 @@ class DetailPesanan(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         self._periksa_jalur_perubahan()
-        return super().create(vals_list)
+        return super().create([
+            dict(vals, id_detail=self.env["ir.sequence"].next_by_code("catering.detail.pesanan"))
+            for vals in vals_list
+        ])
 
     def write(self, vals):
         self._periksa_jalur_perubahan()
+        if "id_detail" in vals:
+            raise AccessError(_("ID detail diisi oleh sistem."))
         return super().write(vals)
 
     def unlink(self):
