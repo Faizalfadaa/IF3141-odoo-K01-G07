@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="sequence_pesanan" model="ir.sequence">
+        <field name="name">Nomor Pesanan Katering</field>
+        <field name="code">catering.pesanan</field>
+        <field name="prefix">PSN/%(year)s/%(month)s/</field>
+        <field name="padding">4</field>
+    </record>
+    <record id="sequence_pelanggan" model="ir.sequence">
+        <field name="name">ID Pelanggan Katering</field>
+        <field name="code">catering.pelanggan</field>
+        <field name="prefix">PLG/</field>
+        <field name="padding">4</field>
+    </record>
+    <record id="sequence_menu" model="ir.sequence">
+        <field name="name">ID Menu Katering</field>
+        <field name="code">catering.menu</field>
+        <field name="prefix">MNU/</field>
+        <field name="padding">4</field>
+    </record>
+    <record id="sequence_detail_pesanan" model="ir.sequence">
+        <field name="name">ID Detail Pesanan Katering</field>
+        <field name="code">catering.detail.pesanan</field>
+        <field name="prefix">DTL/</field>
+        <field name="padding">5</field>
+    </record>
+</odoo>
