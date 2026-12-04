@@ -41,10 +41,12 @@ class LayananPesanan(models.AbstractModel):
     batasWaktuPenerimaanH1: time
 
     def buatPesanan(self, data) -> Pesanan:
-        pass
+        return self.env["catering.pesanan"].create(data)
 
     def validasiPesanan(self, pesanan) -> bool:
-        pass
+        pesanan.ensure_one()
+        pesanan._periksa_data_pesanan()
+        return True
 
     def konfirmasiPesanan(self, no) -> None:
         pass
