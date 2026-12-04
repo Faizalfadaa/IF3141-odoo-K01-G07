@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_beranda" model="ir.ui.view">
+        <field name="name">catering.beranda.view</field>
+        <field name="model">catering.beranda</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false">
+                <sheet>
+                    <h2>Selamat datang di Sistem Warung Dalaraos</h2>
+                    <group><field name="nama"/><field name="peran"/></group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_log_akses" model="ir.ui.view">
+        <field name="name">catering.log.akses.view</field>
+        <field name="model">catering.log.akses</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false" delete="false">
+                <field name="waktu"/><field name="username_input"/><field name="user_id"/><field name="hasil"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_nonaktif" model="ir.ui.view">
+        <field name="name">catering.nonaktif.wizard.view</field>
+        <field name="model">catering.nonaktif.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group><field name="user_id"/></group>
+                <footer>
+                    <button name="action_ya" type="object" string="Ya, nonaktifkan" class="btn-primary"/>
+                    <button string="Batal" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_sandi" model="ir.ui.view">
+        <field name="name">catering.sandi.wizard.view</field>
+        <field name="model">catering.sandi.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group><field name="user_id"/><field name="sandi_baru" password="True"/></group>
+                <footer>
+                    <button name="action_ya" type="object" string="Ya, atur ulang" class="btn-primary"/>
+                    <button string="Batal" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_beranda" model="ir.actions.act_window">
+        <field name="name">Beranda</field>
+        <field name="res_model">catering.beranda</field>
+        <field name="view_mode">form</field>
+    </record>
+    <record id="action_log_akses" model="ir.actions.act_window">
+        <field name="name">Log Akses</field>
+        <field name="res_model">catering.log.akses</field>
+        <field name="view_mode">tree</field>
+    </record>
+</odoo>

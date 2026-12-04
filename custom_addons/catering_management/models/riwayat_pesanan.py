@@ -5,6 +5,7 @@ from .pengguna import Pengguna
 
 class RiwayatPesanan(models.Model):
     _name = "catering.riwayat.pesanan"
+    _description = "Riwayat Pesanan"
     idRiwayat: str
     waktuPerubahan: datetime
     jenisTindakan: str

@@ -5,6 +5,7 @@ from .pengguna import Pengguna
 
 class KapasitasRentang(models.Model):
     _name = "catering.kapasitas.rentang"
+    _description = "Kapasitas Rentang"
     idKapasitas: str
     tanggalBerlaku: date
     mulaiRentang: time

@@ -6,6 +6,9 @@
               groups="base.group_user"
               sequence="10"/>
 
+    <menuitem id="menu_dalaraos_beranda" name="Beranda" parent="menu_dalaraos_root"
+              action="action_beranda" sequence="1"/>
+
     <!-- 2. Tab Navigasi Atas: Administrasi (Khusus Kepala Kantor - FR-02) -->
     <menuitem id="menu_dalaraos_admin_section"
               name="Administrasi"
@@ -20,4 +23,7 @@
               action="action_dalaraos_users"
               groups="group_dalaraos_kepala_kantor"
               sequence="10"/>
+
+    <menuitem id="menu_dalaraos_log" name="Log Akses" parent="menu_dalaraos_admin_section"
+              action="action_log_akses" groups="group_dalaraos_kepala_kantor" sequence="20"/>
 </odoo>

@@ -1,4 +1,4 @@
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import TransactionCase, tagged
 
 
@@ -51,36 +51,42 @@ class TestAuthAndUserAccess(TransactionCase):
         for role in roles:
             self.assertTrue(role.exists(), f"Grup peran {role.name} tidak ditemukan.")
 
-    def test_02_kepala_kantor_can_create_and_assign_role(self):
-        """FR-02: Kepala Kantor dapat membuat akun pengguna baru dan menetapkan perannya."""
-        new_user = self.env["res.users"].with_user(self.user_kepala).create({
-            "name": "Staf Packing Baru",
-            "login": "staf_packing_baru",
-            "password": "password123",
-            "groups_id": [(6, 0, [self.group_packing.id])],
+    def _buat(self, login, peran):
+        return self.env["res.users"].with_user(self.user_kepala).create({
+            "name": login, "login": login,
+            "dalaraos_role": peran, "dalaraos_password": "password123",
         })
-        self.assertTrue(new_user.exists())
-        self.assertIn(self.group_packing, new_user.groups_id)
+
+    def test_02_kepala_kantor_can_create_and_assign_role(self):
+        user = self._buat("staf_packing_baru", "packing")
+        self.assertIn(self.group_packing, user.sudo().groups_id)
 
     def test_03_kepala_kantor_can_deactivate_and_reset_password(self):
-        """FR-02: Kepala Kantor dapat menonaktifkan akun dan mengatur ulang kata sandi."""
-        target = self.env["res.users"].with_user(self.user_kepala).create({
-            "name": "Staf Sementara",
-            "login": "staf_sementara",
-            "password": "password_lama",
-            "groups_id": [(6, 0, [self.group_admin.id])],
-        })
+        target = self._buat("staf_sementara", "admin")
+        target.write({"dalaraos_password": "password_baru_123", "dalaraos_role": "dapur"})
+        self.assertIn(self.group_dapur, target.sudo().groups_id)
+        self.assertNotIn(self.group_admin, target.sudo().groups_id)
+        wizard = self.env["catering.nonaktif.wizard"].with_user(self.user_kepala).create({"user_id": target.id})
+        wizard.action_ya()
+        self.assertFalse(target.sudo().active)
 
-        # Atur ulang kata sandi & ganti peran
-        target.with_user(self.user_kepala).write({
-            "password": "password_baru_123",
-            "groups_id": [(6, 0, [self.group_dapur.id])],
-        })
-        self.assertIn(self.group_dapur, target.groups_id)
+    def test_06_tidak_bisa_jadi_superadmin(self):
+        self.assertFalse(self.user_kepala.has_group("base.group_system"))
+        target = self._buat("staf_biasa", "admin")
+        system = self.env.ref("base.group_system")
+        with self.assertRaises(AccessError):
+            target.write({"groups_id": [(4, system.id)]})
+        with self.assertRaises(AccessError):
+            self.user_kepala.with_user(self.user_kepala).write({"groups_id": [(4, system.id)]})
+        with self.assertRaises(AccessError):
+            self.env.ref("base.user_admin").with_user(self.user_kepala).write({"password": "dibajak123"})
 
-        # Nonaktifkan akun (Archive)
-        target.with_user(self.user_kepala).write({"active": False})
-        self.assertFalse(target.active)
+    def test_07_validasi(self):
+        with self.assertRaises(ValidationError):
+            self._buat("peran_sendiri", "dapur").browse(self.user_kepala.id).write({"dalaraos_role": "dapur"})
+        with self.assertRaises(ValidationError):
+            self.env["res.users"].with_user(self.user_kepala).create(
+                {"name": "x", "login": "tanpa_sandi", "dalaraos_role": "dapur"})
 
     def test_04_non_kepala_kantor_cannot_manage_users(self):
         """FR-01 & FR-02: Tim Dapur dan Tim Admin ditolak saat mencoba membuat akun baru."""

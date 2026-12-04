@@ -36,11 +36,11 @@
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
     </record>
 
-    <!-- A-02: Kepala Kantor (Mewarisi base.group_erp_manager agar bisa kelola akun & hak akses user) -->
+    <!-- A-02: Kepala Kantor (hak kelola akun dibatasi di models/pengguna.py) -->
     <record id="group_dalaraos_kepala_kantor" model="res.groups">
         <field name="name">Kepala Kantor</field>
         <field name="category_id" ref="module_category_dalaraos"/>
-        <field name="implied_ids" eval="[(4, ref('base.group_system')), (4, ref('base.group_partner_manager'))]"/>
+        <field name="implied_ids" eval="[(3, ref('base.group_system')), (3, ref('base.group_partner_manager')), (4, ref('base.group_user'))]"/>
         <field name="users" eval="[(4, ref('base.user_admin'))]"/>
     </record>
 

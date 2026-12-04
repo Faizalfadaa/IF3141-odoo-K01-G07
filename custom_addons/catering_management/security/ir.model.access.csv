@@ -21,4 +21,8 @@ access_riwayat_pesanan_admin,catering.riwayat.pesanan.admin,model_catering_riway
 access_riwayat_pesanan_kepala,catering.riwayat.pesanan.kepala,model_catering_riwayat_pesanan,group_dalaraos_kepala_kantor,1,0,1,0
 access_riwayat_kapasitas_direktur,catering.riwayat.kapasitas.direktur,model_catering_riwayat_kapasitas,group_dalaraos_direktur,1,0,1,0
 access_riwayat_kapasitas_admin,catering.riwayat.kapasitas.admin,model_catering_riwayat_kapasitas,group_dalaraos_admin,1,0,0,0
-access_pengguna_kepala,catering.pengguna.kepala,model_catering_pengguna,group_dalaraos_kepala_kantor,1,1,1,0
+access_users_kepala,res.users.kepala,base.model_res_users,group_dalaraos_kepala_kantor,1,1,1,0
+access_log_kepala,catering.log.kepala,model_catering_log_akses,group_dalaraos_kepala_kantor,1,0,0,0
+access_nonaktif_kepala,catering.nonaktif.kepala,model_catering_nonaktif_wizard,group_dalaraos_kepala_kantor,1,1,1,0
+access_sandi_kepala,catering.sandi.kepala,model_catering_sandi_wizard,group_dalaraos_kepala_kantor,1,1,1,0
+access_beranda,catering.beranda.user,model_catering_beranda,base.group_user,1,1,1,0
