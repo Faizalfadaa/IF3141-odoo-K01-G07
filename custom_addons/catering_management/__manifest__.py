@@ -1,12 +1,13 @@
 {
     "name": "Catering Management",
     "summary": "Sistem Informasi Pemesanan Katering Terintegrasi",
-    "version": "17.0.1.1.0",
+    "version": "17.0.1.2.0",
     "category": "Operations",
     "license": "LGPL-3",
     "author": "Kelompok 07",
     "depends": ["base", "web"],
     "data": [
+        "data/pesanan_sequence.xml",
         "security/security.xml",
         "security/capacity_security.xml",
         "security/ir.model.access.csv",
@@ -14,6 +15,7 @@
         "views/auth_views.xml",
         "views/login_views.xml",
         "views/menus.xml",
+        "views/pesanan_views.xml",
         "views/capacity_views.xml",
         "views/mock_order_views.xml",
         "views/capacity_menus.xml",
