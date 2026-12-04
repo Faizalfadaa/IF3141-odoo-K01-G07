@@ -47,10 +47,11 @@
             </form>
         </field>
     </record>
-    <record id="action_beranda" model="ir.actions.act_window">
+    <record id="action_beranda_buka" model="ir.actions.server">
         <field name="name">Beranda</field>
-        <field name="res_model">catering.beranda</field>
-        <field name="view_mode">form</field>
+        <field name="model_id" ref="model_catering_beranda"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_buka()</field>
     </record>
     <record id="action_log_akses" model="ir.actions.act_window">
         <field name="name">Log Akses</field>

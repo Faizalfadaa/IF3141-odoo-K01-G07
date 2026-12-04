@@ -7,7 +7,7 @@
               sequence="10"/>
 
     <menuitem id="menu_dalaraos_beranda" name="Beranda" parent="menu_dalaraos_root"
-              action="action_beranda" sequence="1"/>
+              action="action_beranda_buka" sequence="1"/>
 
     <!-- 2. Tab Navigasi Atas: Administrasi (Khusus Kepala Kantor - FR-02) -->
     <menuitem id="menu_dalaraos_admin_section"

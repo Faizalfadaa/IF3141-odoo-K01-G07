@@ -28,7 +28,21 @@ class Beranda(models.TransientModel):
         res.update(nama=self.env.user.name, peran=self.env.user.dalaraos_role)
         return res
 
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = "Beranda"
 
+    @api.model
+    def action_buka(self):
+        return {
+            "type": "ir.actions.act_window",
+            "name": "Beranda",
+            "res_model": self._name,
+            "res_id": self.create({}).id,
+            "view_mode": "form",
+            "target": "main",
+        }
+    
 class NonaktifWizard(models.TransientModel):
     _name = "catering.nonaktif.wizard"
     _description = "Konfirmasi Nonaktifkan Akun"

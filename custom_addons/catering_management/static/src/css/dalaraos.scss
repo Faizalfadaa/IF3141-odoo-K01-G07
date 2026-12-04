@@ -1,0 +1,29 @@
+// Satu file gaya untuk seluruh aplikasi Warung Dalaraos
+$hijau: #0b6b3a;
+$hijau-tua: #08522c;
+
+.btn-primary {
+    background-color: $hijau !important;
+    border-color: $hijau !important;
+    color: #fff !important;
+    &:hover { background-color: $hijau-tua !important; border-color: $hijau-tua !important; }
+}
+
+.o_main_navbar {
+    background-color: $hijau !important;
+    border-bottom-color: $hijau-tua !important;
+
+    .o_menu_brand, .o_nav_entry, .dropdown-toggle {
+        background-color: $hijau !important;
+        &:hover { background-color: $hijau-tua !important; }
+    }
+}
+
+.o_searchview, .form-control:focus {
+    border-color: $hijau !important;
+}
+
+.form-check-input:checked {
+    background-color: $hijau !important;
+    border-color: $hijau !important;
+}
