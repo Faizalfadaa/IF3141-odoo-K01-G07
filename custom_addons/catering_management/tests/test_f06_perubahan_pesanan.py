@@ -90,3 +90,44 @@ class TestPerubahanPesanan(TransactionCase):
             pesanan.ubah({"jumlah_porsi_katering": 50}, "Coba ubah")
         with self.assertRaises(UserError):
             pesanan.batalkan("Dua kali")
+
+    def test_wizard_ringkasan_tidak_menyimpan_sampai_dikonfirmasi(self):
+        pesanan = self._buat_pesanan()
+        wizard = self.env["catering.ubah.pesanan.wizard"].buat_dari_pesanan(pesanan)
+        baris_ayam = wizard.baris_ids.filtered(lambda b: b.menu_id == self.ayam)
+        wizard.write(
+            {
+                "tanggal_waktu_penyediaan": self.waktu + timedelta(hours=1),
+                "alasan": "Pelanggan meminta jam diundur",
+                "baris_ids": [(2, baris_ayam.id), (0, 0, {"menu_id": self.sayur.id, "jumlah_porsi": 100})],
+            }
+        )
+        with self.assertRaises(UserError):
+            wizard.action_konfirmasi_perubahan()
+        wizard.action_tampilkan_ringkasan()
+        self.assertEqual(wizard.tahap, "ringkasan")
+        self.assertIn("Waktu penyediaan", wizard.ringkasan)
+        self.assertEqual(pesanan.tanggal_waktu_penyediaan, self.waktu)
+        self.assertEqual(pesanan.status_administrasi, "terkonfirmasi")
+        self.assertFalse(pesanan.riwayat_ids)
+
+        wizard.action_konfirmasi_perubahan()
+        self.assertEqual(pesanan.tanggal_waktu_penyediaan, self.waktu + timedelta(hours=1))
+        self.assertEqual(set(pesanan.detail_ids.menu_id.ids), {self.nasi.id, self.sayur.id})
+        self.assertEqual(pesanan.status_administrasi, "berubah")
+        self.assertEqual(len(pesanan.riwayat_ids), 1)
+
+    def test_wizard_tanpa_perubahan_ditolak(self):
+        pesanan = self._buat_pesanan()
+        wizard = self.env["catering.ubah.pesanan.wizard"].buat_dari_pesanan(pesanan)
+        wizard.alasan = "Tidak ada yang diubah"
+        with self.assertRaises(UserError):
+            wizard.action_tampilkan_ringkasan()
+
+    def test_wizard_batal(self):
+        pesanan = self._buat_pesanan()
+        wizard = self.env["catering.batal.pesanan.wizard"].create(
+            {"pesanan_id": pesanan.id, "alasan": "Pelanggan membatalkan"}
+        )
+        wizard.action_batalkan()
+        self.assertEqual(pesanan.status_administrasi, "dibatalkan")
