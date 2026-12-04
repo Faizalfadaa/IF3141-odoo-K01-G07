@@ -1,0 +1,389 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- F-07 s.d. F-10: tampilan informasi pesanan -->
+<odoo>
+    <!-- ================================================================ F-07 -->
+    <record id="view_pesanan_daftar_tree" model="ir.ui.view">
+        <field name="name">catering.pesanan.tree.daftar</field>
+        <field name="model">catering.pesanan</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <tree string="Daftar Pesanan" create="0" delete="0" default_order="tanggal_waktu_penyediaan asc"
+                  decoration-warning="status_administrasi == 'berubah'"
+                  decoration-muted="status_administrasi == 'dibatalkan'">
+                <field name="display_name" string="Nomor Pesanan"/>
+                <field name="pelanggan_id"/>
+                <field name="tanggal_waktu_penyediaan"/>
+                <field name="jumlah_porsi_katering" string="Porsi"/>
+                <field name="cara_serah"/>
+                <field name="status_administrasi" widget="badge"
+                       decoration-info="status_administrasi == 'draf'"
+                       decoration-success="status_administrasi == 'terkonfirmasi'"
+                       decoration-warning="status_administrasi == 'berubah'"
+                       decoration-danger="status_administrasi == 'dibatalkan'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_pesanan_detail_form" model="ir.ui.view">
+        <field name="name">catering.pesanan.form.detail</field>
+        <field name="model">catering.pesanan</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form string="Detail Pesanan" create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_ubah_pesanan" type="object" string="Ubah Pesanan" class="btn-primary"
+                            invisible="status_administrasi == 'dibatalkan'"
+                            groups="catering_management.group_dalaraos_admin,catering_management.group_dalaraos_kepala_kantor"/>
+                    <button name="action_batalkan_pesanan" type="object" string="Batalkan Pesanan"
+                            invisible="status_administrasi == 'dibatalkan'"
+                            groups="catering_management.group_dalaraos_admin,catering_management.group_dalaraos_kepala_kantor"/>
+                    <field name="status_administrasi" widget="statusbar"
+                           statusbar_visible="draf,terkonfirmasi,berubah,dibatalkan"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="status_administrasi != 'berubah'">
+                        <strong>Pesanan berubah.</strong> Pembaruan terakhir:
+                        <field name="waktu_pembaruan" class="oe_inline"/>
+                        <field name="catatan_perubahan"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="display_name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Pelanggan">
+                            <field name="pelanggan_id"/>
+                        </group>
+                        <group string="Penyediaan">
+                            <field name="tanggal_waktu_penyediaan"/>
+                            <field name="jumlah_porsi_katering"/>
+                            <field name="cara_serah"/>
+                            <field name="alamat_pengantaran" invisible="cara_serah != 'diantar'"/>
+                            <field name="jenis_kemasan"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Menu Pesanan" name="menu">
+                            <field name="detail_ids">
+                                <tree>
+                                    <field name="menu_id"/>
+                                    <field name="jumlah_porsi"/>
+                                </tree>
+                            </field>
+                            <group>
+                                <field name="catatan_khusus" string="Catatan"/>
+                            </group>
+                        </page>
+                        <page string="Riwayat Perubahan" name="riwayat">
+                            <field name="riwayat_ids"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pesanan_daftar_search" model="ir.ui.view">
+        <field name="name">catering.pesanan.search.daftar</field>
+        <field name="model">catering.pesanan</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <search string="Cari Pesanan">
+                <field name="no_pesanan" string="Nomor atau nama pelanggan"
+                       filter_domain="['|', ('no_pesanan', 'ilike', self), ('pelanggan_id', 'ilike', self)]"/>
+                <field name="pelanggan_id"/>
+                <field name="detail_ids" string="Menu" filter_domain="[('detail_ids.menu_id', 'ilike', self)]"/>
+                <field name="tanggal_penyediaan"/>
+                <filter name="status_draf" string="Draf" domain="[('status_administrasi', '=', 'draf')]"/>
+                <filter name="status_terkonfirmasi" string="Terkonfirmasi"
+                        domain="[('status_administrasi', '=', 'terkonfirmasi')]"/>
+                <filter name="status_berubah" string="Berubah" domain="[('status_administrasi', '=', 'berubah')]"/>
+                <filter name="status_dibatalkan" string="Dibatalkan"
+                        domain="[('status_administrasi', '=', 'dibatalkan')]"/>
+                <separator/>
+                <filter name="hari_ini" string="Hari ini"
+                        domain="[('tanggal_penyediaan', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="besok" string="Besok"
+                        domain="[('tanggal_penyediaan', '=', (context_today() + relativedelta(days=1)).strftime('%Y-%m-%d'))]"/>
+                <filter name="mulai_hari_ini" string="Mulai hari ini"
+                        domain="[('tanggal_penyediaan', '>=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Kelompokkan">
+                    <filter name="group_status" string="Status" context="{'group_by': 'status_administrasi'}"/>
+                    <filter name="group_tanggal" string="Tanggal Penyediaan"
+                            context="{'group_by': 'tanggal_penyediaan'}"/>
+                    <filter name="group_pelanggan" string="Pelanggan" context="{'group_by': 'pelanggan_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pesanan_daftar" model="ir.actions.act_window">
+        <field name="name">Daftar Pesanan</field>
+        <field name="res_model">catering.pesanan</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_pesanan_daftar_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('view_pesanan_daftar_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_pesanan_detail_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Pesanan tidak ditemukan.</p>
+            <p>Ubah kata kunci atau filter pencarian.</p>
+        </field>
+    </record>
+
+    <!-- ================================================================ F-08 -->
+    <record id="view_pesanan_dapur_tree" model="ir.ui.view">
+        <field name="name">catering.pesanan.tree.dapur</field>
+        <field name="model">catering.pesanan</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <tree string="Pesanan Dapur" create="0" edit="0" delete="0" default_order="tanggal_waktu_penyediaan asc"
+                  decoration-warning="status_administrasi == 'berubah'">
+                <field name="display_name" string="Nomor Pesanan"/>
+                <field name="tanggal_penyediaan"/>
+                <field name="rentang_jam"/>
+                <field name="jumlah_porsi_katering" string="Porsi"/>
+                <field name="status_administrasi" widget="badge" string="Penanda"
+                       decoration-success="status_administrasi == 'terkonfirmasi'"
+                       decoration-warning="status_administrasi == 'berubah'"/>
+                <field name="waktu_pembaruan" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_pesanan_dapur_form" model="ir.ui.view">
+        <field name="name">catering.pesanan.form.dapur</field>
+        <field name="model">catering.pesanan</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form string="Informasi Produksi" create="0" edit="0" delete="0">
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="status_administrasi != 'berubah'">
+                        <strong>Pesanan berubah.</strong> Pembaruan terakhir:
+                        <field name="waktu_pembaruan" class="oe_inline"/>
+                        <field name="catatan_perubahan"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="display_name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="tanggal_penyediaan"/>
+                            <field name="rentang_jam"/>
+                        </group>
+                        <group>
+                            <field name="jumlah_porsi_katering"/>
+                            <field name="status_administrasi" string="Penanda"/>
+                        </group>
+                    </group>
+                    <field name="detail_ids">
+                        <tree>
+                            <field name="menu_id"/>
+                            <field name="divisi_dapur"/>
+                            <field name="jumlah_porsi" sum="Total porsi"/>
+                        </tree>
+                    </field>
+                    <group>
+                        <field name="catatan_khusus" string="Catatan produksi"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pesanan_operasional_search" model="ir.ui.view">
+        <field name="name">catering.pesanan.search.operasional</field>
+        <field name="model">catering.pesanan</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <search string="Cari Pesanan">
+                <field name="no_pesanan" string="Nomor pesanan"/>
+                <field name="tanggal_penyediaan"/>
+                <filter name="hari_ini" string="Hari ini"
+                        domain="[('tanggal_penyediaan', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="besok" string="Besok"
+                        domain="[('tanggal_penyediaan', '=', (context_today() + relativedelta(days=1)).strftime('%Y-%m-%d'))]"/>
+                <filter name="mulai_hari_ini" string="Mulai hari ini"
+                        domain="[('tanggal_penyediaan', '>=', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="berubah" string="Berubah" domain="[('status_administrasi', '=', 'berubah')]"/>
+                <separator/>
+                <filter name="kemasan_dus" string="Dus" domain="[('jenis_kemasan', '=', 'dus')]"/>
+                <filter name="kemasan_tampah" string="Tampah" domain="[('jenis_kemasan', '=', 'tampah')]"/>
+                <group expand="0" string="Kelompokkan">
+                    <filter name="group_tanggal" string="Tanggal" context="{'group_by': 'tanggal_penyediaan'}"/>
+                    <filter name="group_jam" string="Rentang Waktu" context="{'group_by': 'rentang_jam'}"/>
+                    <filter name="group_kemasan" string="Jenis Kemasan" context="{'group_by': 'jenis_kemasan'}"/>
+                    <filter name="group_cara_serah" string="Cara Penerimaan" context="{'group_by': 'cara_serah'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pesanan_dapur" model="ir.actions.act_window">
+        <field name="name">Pesanan Dapur</field>
+        <field name="res_model">catering.pesanan</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('status_administrasi', 'in', ['terkonfirmasi', 'berubah'])]</field>
+        <field name="context">{'search_default_mulai_hari_ini': 1}</field>
+        <field name="search_view_id" ref="view_pesanan_operasional_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('view_pesanan_dapur_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_pesanan_dapur_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Belum ada pesanan terkonfirmasi untuk diproduksi.</p>
+        </field>
+    </record>
+
+    <record id="view_rekap_produksi_tree" model="ir.ui.view">
+        <field name="name">catering.detail.pesanan.tree.rekap</field>
+        <field name="model">catering.detail.pesanan</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <tree string="Rekap Produksi" create="0" edit="0" delete="0"
+                  decoration-warning="status_pesanan == 'berubah'">
+                <field name="tanggal_penyediaan"/>
+                <field name="rentang_jam"/>
+                <field name="menu_id"/>
+                <field name="divisi_dapur"/>
+                <field name="pesanan_id" string="Nomor Pesanan"/>
+                <field name="status_pesanan" widget="badge" string="Penanda"
+                       decoration-success="status_pesanan == 'terkonfirmasi'"
+                       decoration-warning="status_pesanan == 'berubah'"/>
+                <field name="jumlah_porsi" sum="Total porsi"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_rekap_produksi_search" model="ir.ui.view">
+        <field name="name">catering.detail.pesanan.search.rekap</field>
+        <field name="model">catering.detail.pesanan</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <search string="Rekap Produksi">
+                <field name="menu_id"/>
+                <field name="divisi_dapur"/>
+                <field name="tanggal_penyediaan"/>
+                <filter name="hari_ini" string="Hari ini"
+                        domain="[('tanggal_penyediaan', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="besok" string="Besok"
+                        domain="[('tanggal_penyediaan', '=', (context_today() + relativedelta(days=1)).strftime('%Y-%m-%d'))]"/>
+                <filter name="mulai_hari_ini" string="Mulai hari ini"
+                        domain="[('tanggal_penyediaan', '>=', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="berubah" string="Berubah" domain="[('status_pesanan', '=', 'berubah')]"/>
+                <group expand="0" string="Kelompokkan">
+                    <filter name="group_tanggal" string="Tanggal" context="{'group_by': 'tanggal_penyediaan'}"/>
+                    <filter name="group_jam" string="Rentang Waktu" context="{'group_by': 'rentang_jam'}"/>
+                    <filter name="group_divisi" string="Divisi Dapur" context="{'group_by': 'divisi_dapur'}"/>
+                    <filter name="group_menu" string="Menu" context="{'group_by': 'menu_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_rekap_produksi" model="ir.actions.act_window">
+        <field name="name">Rekap Produksi</field>
+        <field name="res_model">catering.detail.pesanan</field>
+        <field name="view_mode">tree</field>
+        <field name="domain">[('status_pesanan', 'in', ['terkonfirmasi', 'berubah'])]</field>
+        <field name="context">{'search_default_hari_ini': 1, 'search_default_group_menu': 1}</field>
+        <field name="search_view_id" ref="view_rekap_produksi_search"/>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'tree', 'view_id': ref('view_rekap_produksi_tree')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Belum ada menu yang perlu diproduksi.</p>
+        </field>
+    </record>
+
+    <!-- ================================================================ F-09 -->
+    <record id="view_pesanan_packing_tree" model="ir.ui.view">
+        <field name="name">catering.pesanan.tree.packing</field>
+        <field name="model">catering.pesanan</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <tree string="Rincian Packing" create="0" edit="0" delete="0" default_order="tanggal_waktu_penyediaan asc"
+                  decoration-warning="status_administrasi == 'berubah'">
+                <field name="display_name" string="Nomor Pesanan"/>
+                <field name="tanggal_penyediaan"/>
+                <field name="rentang_jam"/>
+                <field name="jumlah_porsi_katering" string="Porsi"/>
+                <field name="jenis_kemasan"/>
+                <field name="cara_serah" widget="badge"/>
+                <field name="status_administrasi" widget="badge" string="Penanda"
+                       decoration-success="status_administrasi == 'terkonfirmasi'"
+                       decoration-warning="status_administrasi == 'berubah'"/>
+                <field name="waktu_pembaruan" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_pesanan_packing_form" model="ir.ui.view">
+        <field name="name">catering.pesanan.form.packing</field>
+        <field name="model">catering.pesanan</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form string="Informasi Kemasan" create="0" edit="0" delete="0">
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="status_administrasi != 'berubah'">
+                        <strong>Pesanan berubah.</strong> Pembaruan terakhir:
+                        <field name="waktu_pembaruan" class="oe_inline"/>
+                        <field name="catatan_perubahan"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="display_name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="tanggal_penyediaan"/>
+                            <field name="rentang_jam"/>
+                            <field name="jumlah_porsi_katering"/>
+                        </group>
+                        <group>
+                            <field name="jenis_kemasan"/>
+                            <field name="cara_serah"/>
+                            <field name="status_administrasi" string="Penanda"/>
+                        </group>
+                    </group>
+                    <field name="detail_ids">
+                        <tree>
+                            <field name="menu_id"/>
+                            <field name="jumlah_porsi" sum="Total porsi"/>
+                        </tree>
+                    </field>
+                    <group>
+                        <field name="catatan_khusus" string="Catatan pengemasan"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pesanan_packing" model="ir.actions.act_window">
+        <field name="name">Rincian Packing</field>
+        <field name="res_model">catering.pesanan</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('status_administrasi', 'in', ['terkonfirmasi', 'berubah'])]</field>
+        <field name="context">{'search_default_mulai_hari_ini': 1}</field>
+        <field name="search_view_id" ref="view_pesanan_operasional_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('view_pesanan_packing_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_pesanan_packing_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Belum ada pesanan terkonfirmasi untuk dikemas.</p>
+        </field>
+    </record>
+
+    <!-- ================================================================ Menu -->
+    <menuitem id="menu_dalaraos_daftar_pesanan" name="Daftar Pesanan" parent="menu_dalaraos_root"
+              action="action_pesanan_daftar" sequence="20"
+              groups="group_dalaraos_admin,group_dalaraos_kepala_kantor"/>
+
+    <menuitem id="menu_dalaraos_dapur" name="Informasi Dapur" parent="menu_dalaraos_root"
+              sequence="30" groups="group_dalaraos_dapur"/>
+    <menuitem id="menu_dalaraos_pesanan_dapur" name="Pesanan Dapur" parent="menu_dalaraos_dapur"
+              action="action_pesanan_dapur" sequence="10" groups="group_dalaraos_dapur"/>
+    <menuitem id="menu_dalaraos_rekap_produksi" name="Rekap Produksi" parent="menu_dalaraos_dapur"
+              action="action_rekap_produksi" sequence="20" groups="group_dalaraos_dapur"/>
+
+    <menuitem id="menu_dalaraos_packing" name="Rincian Packing" parent="menu_dalaraos_root"
+              action="action_pesanan_packing" sequence="40" groups="group_dalaraos_packing"/>
+</odoo>

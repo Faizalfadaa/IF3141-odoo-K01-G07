@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- F-08/F-09: Dapur dan Packing hanya melihat pesanan Terkonfirmasi/Berubah -->
+<odoo>
+    <record id="rule_pesanan_dapur_packing_active" model="ir.rule">
+        <field name="domain_force">[('status_administrasi', 'in', ['terkonfirmasi', 'berubah'])]</field>
+    </record>
+
+    <record id="rule_detail_pesanan_dapur_packing_active" model="ir.rule">
+        <field name="name">Detail Pesanan: Tim Dapur &amp; Packing hanya melihat pesanan Terkonfirmasi/Berubah</field>
+        <field name="model_id" ref="model_catering_detail_pesanan"/>
+        <field name="domain_force">[('pesanan_id.status_administrasi', 'in', ['terkonfirmasi', 'berubah'])]</field>
+        <field name="groups" eval="[(4, ref('group_dalaraos_dapur')), (4, ref('group_dalaraos_packing'))]"/>
+    </record>
+</odoo>
