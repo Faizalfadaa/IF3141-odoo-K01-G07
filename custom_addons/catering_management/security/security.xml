@@ -44,22 +44,9 @@
         <field name="users" eval="[(4, ref('base.user_admin'))]"/>
     </record>
 
-    <!-- 3. Record Rules (Pembatasan Baris Data per Peran sesuai FR-07, FR-08, FR-09) -->
-    <!-- Tim Dapur & Tim Packing hanya boleh melihat pesanan aktif (Terkonfirmasi atau Berubah) -->
-    <record id="rule_pesanan_dapur_packing_active" model="ir.rule">
-        <field name="name">Pesanan: Tim Dapur &amp; Packing hanya melihat pesanan Terkonfirmasi/Berubah</field>
-        <field name="model_id" ref="model_catering_pesanan"/>
-        <!-- Sesuaikan kembali kalau module pesanan udah kelar -->
-        <field name="domain_force">[(1, '=', 1)]</field>
-        <!-- <field name="domain_force">[('status_administrasi', 'in', ['Terkonfirmasi', 'Berubah', 'terkonfirmasi', 'berubah'])]</field> -->
-        <field name="groups" eval="[(4, ref('group_dalaraos_dapur')), (4, ref('group_dalaraos_packing'))]"/>
-    </record>
-
-    <!-- Tim Admin, Kepala Kantor, dan Direktur Operasional dapat melihat semua status pesanan -->
-    <record id="rule_pesanan_manajemen_all" model="ir.rule">
-        <field name="name">Pesanan: Admin, Kepala Kantor &amp; Direktur melihat semua pesanan</field>
-        <field name="model_id" ref="model_catering_pesanan"/>
-        <field name="domain_force">[(1, '=', 1)]</field>
-        <field name="groups" eval="[(4, ref('group_dalaraos_admin')), (4, ref('group_dalaraos_kepala_kantor')), (4, ref('group_dalaraos_direktur'))]"/>
+    <record id="rule_kapasitas_operasional" model="ir.rule">
+        <field name="name">Kapasitas operasional</field>
+        <field name="model_id" ref="model_catering_capacity_slot"/>
+        <field name="domain_force">[('data_contoh','=',False)]</field>
     </record>
 </odoo>

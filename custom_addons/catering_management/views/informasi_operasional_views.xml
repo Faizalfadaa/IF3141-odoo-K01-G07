@@ -1,0 +1,118 @@
+<odoo>
+    <record id="view_rekap_dapur_tree" model="ir.ui.view">
+        <field name="name">catering.rekap.dapur.tree</field><field name="model">catering.rekap.dapur</field>
+        <field name="arch" type="xml">
+            <tree create="0" edit="0" delete="0" decoration-warning="berubah">
+                <field name="tanggal_penyediaan"/><field name="jam_penyediaan" widget="float_time"/>
+                <field name="divisi"/><field name="name"/><field name="jumlah_porsi"/>
+                <field name="catatan_produksi"/><field name="berubah" widget="boolean_toggle"/><field name="waktu_pembaruan"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_rekap_dapur_form" model="ir.ui.view">
+        <field name="name">catering.rekap.dapur.form</field><field name="model">catering.rekap.dapur</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <field name="berubah" invisible="1"/>
+                    <div class="alert alert-warning" role="alert" invisible="not berubah">Rekap memakai rincian produksi setelah perubahan terakhir.</div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group><field name="divisi"/><field name="tanggal_penyediaan"/><field name="jam_penyediaan" widget="float_time"/>
+                        <field name="jumlah_porsi"/><field name="catatan_produksi"/><field name="waktu_pembaruan"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_rekap_dapur_search" model="ir.ui.view">
+        <field name="name">catering.rekap.dapur.search</field><field name="model">catering.rekap.dapur</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="divisi"/>
+                <field name="jam_penyediaan" string="Mulai pukul (WIB)" filter_domain="[('jam_penyediaan','&gt;=',self)]"/>
+                <field name="jam_akhir_pencarian" filter_domain="[('jam_penyediaan','&lt;',self)]"/>
+                <filter name="hari_ini" string="Hari Ini" domain="[('tanggal_penyediaan', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="besok" string="Besok" domain="[('tanggal_penyediaan', '=', (context_today() + relativedelta(days=1)).strftime('%Y-%m-%d'))]"/>
+                <filter name="mulai_hari_ini" string="Mulai Hari Ini" domain="[('tanggal_penyediaan', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="tanggal" string="Tanggal Penyediaan" date="tanggal_penyediaan"/>
+                <filter name="berubah" string="Ada Revisi" domain="[('berubah','=',True)]"/>
+                <group string="Kelompokkan"><filter name="group_divisi" string="Divisi" context="{'group_by': 'divisi'}"/>
+                    <filter name="group_jam" string="Jam Penyediaan" context="{'group_by': 'jam_penyediaan'}"/></group>
+            </search>
+        </field>
+    </record>
+    <record id="action_rekap_dapur" model="ir.actions.act_window">
+        <field name="name">Informasi Dapur</field><field name="res_model">catering.rekap.dapur</field>
+        <field name="view_mode">tree,form</field><field name="search_view_id" ref="view_rekap_dapur_search"/>
+    </record>
+
+    <record id="view_packing_tree" model="ir.ui.view">
+        <field name="name">catering.rincian.packing.tree</field><field name="model">catering.rincian.packing</field>
+        <field name="arch" type="xml">
+            <tree create="0" edit="0" delete="0" decoration-warning="status_administrasi == 'berubah'">
+                <field name="name"/><field name="tanggal_penyediaan"/><field name="jam_penyediaan" widget="float_time"/>
+                <field name="jumlah_porsi_katering"/><field name="jenis_kemasan"/><field name="cara_serah"/>
+                <field name="status_administrasi" widget="badge"/><field name="waktu_pembaruan"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_packing_form" model="ir.ui.view">
+        <field name="name">catering.rincian.packing.form</field><field name="model">catering.rincian.packing</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="status_administrasi != 'berubah'">Pesanan berubah. Gunakan rincian kemasan terbaru ini.</div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Pengemasan"><field name="jumlah_porsi_katering"/><field name="jenis_kemasan"/>
+                            <field name="isi_paket"/><field name="catatan_packing"/>
+                            <field name="catatan_revisi_operasional" invisible="not catatan_revisi_operasional"/>
+                        </group>
+                        <group string="Penyediaan"><field name="tanggal_penyediaan"/><field name="jam_penyediaan" widget="float_time"/>
+                            <field name="cara_serah"/><field name="status_administrasi"/><field name="waktu_pembaruan"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_packing_search" model="ir.ui.view">
+        <field name="name">catering.rincian.packing.search</field><field name="model">catering.rincian.packing</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="jenis_kemasan"/>
+                <field name="jam_penyediaan" string="Mulai pukul (WIB)" filter_domain="[('jam_penyediaan','&gt;=',self)]"/>
+                <field name="jam_akhir_pencarian" filter_domain="[('jam_penyediaan','&lt;',self)]"/>
+                <filter name="hari_ini" string="Hari Ini" domain="[('tanggal_penyediaan', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="besok" string="Besok" domain="[('tanggal_penyediaan', '=', (context_today() + relativedelta(days=1)).strftime('%Y-%m-%d'))]"/>
+                <filter name="mulai_hari_ini" string="Mulai Hari Ini" domain="[('tanggal_penyediaan', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="tanggal" string="Tanggal Penyediaan" date="tanggal_penyediaan"/>
+                <filter name="berubah" string="Berubah" domain="[('status_administrasi','=','berubah')]"/>
+                <group string="Kelompokkan">
+                    <filter name="group_kemasan" string="Jenis Kemasan" context="{'group_by': 'jenis_kemasan'}"/>
+                    <filter name="group_jam" string="Jam Penyediaan" context="{'group_by': 'jam_penyediaan'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_rincian_packing" model="ir.actions.act_window">
+        <field name="name">Rincian Packing</field><field name="res_model">catering.rincian.packing</field>
+        <field name="view_mode">tree,form</field><field name="search_view_id" ref="view_packing_search"/>
+    </record>
+
+    <record id="view_pembatalan_operasional_tree" model="ir.ui.view">
+        <field name="name">catering.pembatalan.operasional.tree</field><field name="model">catering.pembatalan.operasional</field>
+        <field name="arch" type="xml">
+            <tree create="0" edit="0" delete="0" decoration-danger="True">
+                <field name="name"/><field name="tanggal_penyediaan"/><field name="jam_penyediaan" widget="float_time"/>
+                <field name="waktu_pembaruan"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_pembatalan_operasional" model="ir.actions.act_window">
+        <field name="name">Pemberitahuan Pembatalan</field><field name="res_model">catering.pembatalan.operasional</field>
+        <field name="view_mode">tree</field>
+    </record>
+</odoo>

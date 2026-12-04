@@ -1,49 +1,32 @@
-# F-11–F-14 mock implementation
+# Warung Dalaraos di Odoo
 
-This is a temporary UI and calculation scaffold for the Member 5 features. All
-orders displayed by this implementation come from `catering.capacity.mock.order`
-and are explicitly labelled **MOCK/DEMO**. Do not use customer data here.
+Instal atau upgrade **Catering Management** pada Odoo 17. Gunakan akun dengan
+peran Dalaraos yang ditetapkan Kepala Kantor. Akun contoh dari modul hanya
+dibuat jika database diinstal dengan data demo.
 
-## Try the mock flow
+1. **Tim Admin** membuka **Pesanan → Daftar Menu** untuk menyiapkan menu dan
+   **Pelanggan** untuk menyiapkan kontak. Pada **Catat Pesanan Baru**, isi
+   pelanggan, menu, kemasan, dan jadwal WIB, lalu simpan sebagai draf.
+2. **Direktur Operasional** membuka **Kapasitas → Atur Batas Kapasitas** untuk
+   mengatur tanggal, rentang WIB, batas, dan ambang. Tinjau sebelum menyimpan.
+   **Aturan Penerimaan** mengatur tenggat (bawaan H-1 pukul 21.00 WIB) serta
+   pilihan Dus dan Tampah yang sedang tersedia.
+3. **Tim Admin** membuka draf, memilih **Periksa Pesanan**, memeriksa kapasitas
+   dan persetujuan pelanggan, lalu mengonfirmasi. Peringatan penuh membimbing
+   keputusan admin dan tidak memblokir konfirmasi. Jadwal tanpa rentang yang
+   telah diatur belum bisa dikonfirmasi.
+4. **Tim Admin dan Kepala Kantor** memakai **Daftar Pesanan** untuk mencari
+   nomor atau nama, menyaring tanggal/status/menu, membuka detail, serta
+   mengubah atau membatalkan dengan alasan. Riwayat tersedia di detail pesanan.
+5. **Tim Dapur** melihat **Informasi Dapur**. **Tim Packing** melihat **Rincian
+   Packing**. Keduanya mendapat data terkonfirmasi terbaru, penanda revisi,
+   dan pemberitahuan pembatalan tanpa kontak pelanggan. Catatan produksi dan
+   catatan packing merupakan kolom tersendiri dan khusus untuk tim terkait.
+6. **Direktur Operasional** memilih tanggal atau periode di **Ringkasan
+   Operasional**. Porsi katering dihitung sekali per pesanan. Rekap menu
+   menjumlahkan porsi komponen secara terpisah. Porsi aktif di luar jadwal
+   kapasitas ditampilkan terpisah dari pemanfaatan rentang yang sudah diatur.
 
-1. Install or upgrade `catering_management` from Apps.
-2. Assign a test user one of the temporary groups: `Direktur Operasional (Mock)`
-   or `Tim Admin (Mock)`.
-3. Open **Kapasitas Katering (MOCK) → Ringkasan Operasional (Mock)**.
-4. Choose a date with no capacity slots and click **Muat Data Contoh**.
-5. Review the three sample time slots, order counts, used/remaining portions,
-   warning states, menu recap, and capacity change history.
-
-The sample loader is opt-in and refuses to add samples to a date that already
-has capacity records. Sample orders contain draft, confirmed, changed, and
-cancelled states. Cancelled orders are excluded from usage. Each order's
-`jumlah_porsi_katering` contributes once to capacity; menu component lines are
-only used for the menu recap.
-
-## Integration contract for the group
-
-`models/layanan_kapasitas.py` is the only layer that currently reads the mock
-order model. Replace `get_active_order_data(capacity_slot)` with a query against
-the shared order model when Anggota 2/3 publish it. Preserve this normalized
-shape so the capacity and summary UI can stay stable:
-
-```python
-[
-    {
-        "referensi": "ORDER-001",
-        "jumlah_porsi": 100,  # one serving per person, counted once
-        "detail": [
-            {"nama_menu": "Nasi", "jumlah_porsi": 100},
-            {"nama_menu": "Ayam", "jumlah_porsi": 100},
-        ],
-    },
-]
-```
-
-Include orders in Draf, Terkonfirmasi, and Berubah states; exclude Dibatalkan.
-The temporary access groups in `security/capacity_security.xml` must also be
-mapped to the real groups created by Anggota 1 before the final integration.
-
-The test in `tests/test_capacity_summary.py` covers F-14 aggregation with mock
-records, including cancelled-order exclusion and the distinction between a
-catering serving and its menu components.
+Pengaturan demo kapasitas yang sudah tersimpan dari versi lama dipisahkan dari
+pesanan dan laporan operasional. Ketika menguji dengan data fiktif, buat
+pesanan lewat alur yang sama pada database pengujian terpisah.

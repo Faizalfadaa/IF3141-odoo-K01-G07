@@ -1,5 +1,7 @@
 from odoo import api, fields, models
 
+from .pesanan import waktu_wib
+
 
 class LogAkses(models.Model):
     _name = "catering.log.akses"
@@ -21,6 +23,20 @@ class Beranda(models.TransientModel):
         selection=lambda self: self.env["res.users"]._fields["dalaraos_role"].selection,
         readonly=True,
     )
+
+    pesanan_hari_ini = fields.Integer(string="Pesanan Aktif Hari Ini", compute="_compute_ringkasan_admin")
+    porsi_hari_ini = fields.Integer(string="Porsi Katering Hari Ini", compute="_compute_ringkasan_admin")
+
+    @api.depends_context("uid")
+    def _compute_ringkasan_admin(self):
+        orders = self.env["catering.pesanan"]
+        if self.env.user.has_group("catering_management.group_dalaraos_admin"):
+            orders = self.env["catering.capacity.service"]._pesanan_aktif([
+                ("tanggal_penyediaan", "=", waktu_wib(fields.Datetime.now()).date()),
+            ])
+        for record in self:
+            record.pesanan_hari_ini = len(orders)
+            record.porsi_hari_ini = sum(orders.mapped("jumlah_porsi_katering"))
 
     @api.model
     def default_get(self, fields_list):

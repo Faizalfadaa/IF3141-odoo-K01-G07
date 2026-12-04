@@ -1,13 +1,16 @@
 <odoo>
-    <menuitem id="menu_catering_capacity_root" name="Kapasitas Katering (MOCK)"
-              sequence="35" groups="group_catering_capacity_manager,group_catering_capacity_user"/>
+    <menuitem id="menu_catering_capacity_root" name="Kapasitas" parent="menu_dalaraos_root" sequence="35"
+              groups="group_dalaraos_admin,group_dalaraos_direktur,group_dalaraos_kepala_kantor"/>
     <menuitem id="menu_capacity_slots" name="Kapasitas Penerimaan"
               parent="menu_catering_capacity_root" action="action_capacity_slots" sequence="10"
-              groups="group_catering_capacity_manager,group_catering_capacity_user"/>
-    <menuitem id="menu_capacity_mock_orders" name="Pesanan Mock (DEMO)"
-              parent="menu_catering_capacity_root" action="action_capacity_mock_orders" sequence="20"
-              groups="group_catering_capacity_manager,group_catering_capacity_user"/>
-    <menuitem id="menu_capacity_summary" name="Ringkasan Operasional (Mock)"
+              groups="group_dalaraos_admin,group_dalaraos_direktur,group_dalaraos_kepala_kantor"/>
+    <menuitem id="menu_atur_capacity" name="Atur Batas Kapasitas"
+              parent="menu_catering_capacity_root" action="action_atur_kapasitas" sequence="20"
+              groups="group_dalaraos_direktur"/>
+    <menuitem id="menu_capacity_summary" name="Ringkasan Operasional"
               parent="menu_catering_capacity_root" action="action_capacity_summary" sequence="30"
-              groups="group_catering_capacity_manager"/>
+              groups="group_dalaraos_direktur"/>
+    <menuitem id="menu_aturan_penerimaan" name="Aturan Penerimaan"
+              parent="menu_catering_capacity_root" action="action_aturan_penerimaan" sequence="40"
+              groups="group_dalaraos_direktur"/>
 </odoo>

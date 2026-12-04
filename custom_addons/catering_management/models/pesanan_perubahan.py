@@ -1,12 +1,9 @@
-"""F-06: perubahan dan pembatalan pesanan beserta riwayatnya (FR-06, UC-06).
-
-Berkas ini hanya memperluas model ``catering.pesanan`` milik Anggota 2 (F-03 s.d. F-05)
-lewat ``_inherit``. Nama field yang dipakai dikumpulkan di ``FIELD_TERLACAK`` dan
-``FIELD_STATUS`` agar mudah disesuaikan saat integrasi. Lihat F06_PERUBAHAN_PESANAN.md.
-"""
+"""Perubahan, pembatalan, dan riwayat pesanan (FR-06)."""
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+
+from .pesanan import _STATUS_INTERNAL
 
 FIELD_STATUS = "status_administrasi"
 STATUS_DRAF = "draf"
@@ -17,6 +14,9 @@ STATUS_AKTIF_TERKONFIRMASI = (STATUS_TERKONFIRMASI, STATUS_BERUBAH)
 
 # Field pesanan yang perubahannya dicatat dalam riwayat, beserta labelnya.
 FIELD_TERLACAK = {
+    "pelanggan_id": "Pelanggan",
+    "catatan_produksi": "Catatan produksi",
+    "catatan_packing": "Catatan packing",
     "tanggal_waktu_penyediaan": "Waktu penyediaan",
     "jumlah_porsi_katering": "Jumlah porsi katering",
     "cara_serah": "Cara penerimaan",
@@ -26,8 +26,8 @@ FIELD_TERLACAK = {
     "detail_ids": "Menu",
 }
 
-KONTEKS_ALASAN = "f06_alasan"
-KONTEKS_INTERNAL = "f06_internal"
+_KONTEKS_ALASAN = "f06_alasan"
+_UBAH_DISETUJUI = object()
 
 
 class PesananPerubahan(models.Model):
@@ -70,7 +70,7 @@ class PesananPerubahan(models.Model):
             if nama in self._fields
         }
 
-    def catat_riwayat(self, jenis, sebelum=None, sesudah=None, alasan=False):
+    def _catat_riwayat(self, jenis, sebelum=None, sesudah=None, alasan=False):
         """Mencatat satu baris riwayat. Juga dapat dipanggil F-03/F-05 untuk tindakan buat/konfirmasi."""
         self.ensure_one()
         return self.env["catering.riwayat.pesanan"].sudo().create(
@@ -86,23 +86,19 @@ class PesananPerubahan(models.Model):
 
     # -------------------------------------------------------------------- write
     def write(self, vals):
-        if self.env.context.get(KONTEKS_INTERNAL):
+        if self.env.context.get("_status_internal") is _STATUS_INTERNAL:
             return super().write(vals)
         terlacak = set(FIELD_TERLACAK) & set(vals)
         if not terlacak:
             return super().write(vals)
 
         # Pengguna tanpa hak ubah (Dapur, Packing, Direktur) menerima galat akses, bukan pesan alasan.
-        self.check_access_rights("write")
-        self.check_access_rule("write")
+        self._kunci_perubahan()
         if self.filtered(lambda p: p[FIELD_STATUS] == STATUS_DIBATALKAN):
             raise UserError(_("Pesanan yang sudah dibatalkan tidak dapat diubah."))
-        alasan = (self.env.context.get(KONTEKS_ALASAN) or "").strip()
-        terkonfirmasi = self.filtered(lambda p: p[FIELD_STATUS] in STATUS_AKTIF_TERKONFIRMASI)
-        if terkonfirmasi and not alasan:
-            raise UserError(
-                _("Pesanan yang sudah dikonfirmasi hanya dapat diubah melalui Ubah Pesanan dengan alasan perubahan.")
-            )
+        alasan = self.env.context.get(_KONTEKS_ALASAN, "") if self.env.context.get("_ubah_disetujui") is _UBAH_DISETUJUI else ""
+        if not alasan:
+            raise UserError(_("Ubah pesanan melalui tindakan Ubah Pesanan dan isi alasannya."))
 
         sebelum = {pesanan.id: pesanan._f06_snapshot() for pesanan in self}
         hasil = super().write(vals)
@@ -110,14 +106,21 @@ class PesananPerubahan(models.Model):
             sesudah = pesanan._f06_snapshot()
             if sesudah == sebelum[pesanan.id]:
                 continue
-            if alasan or pesanan[FIELD_STATUS] in STATUS_AKTIF_TERKONFIRMASI:
-                pesanan.catat_riwayat("ubah", sebelum[pesanan.id], sesudah, alasan or False)
-            if pesanan[FIELD_STATUS] == STATUS_TERKONFIRMASI:
-                pesanan.with_context(**{KONTEKS_INTERNAL: True}).write({FIELD_STATUS: STATUS_BERUBAH})
+            pesanan._catat_riwayat("ubah", sebelum[pesanan.id], sesudah, alasan or False)
+            status = STATUS_BERUBAH if pesanan[FIELD_STATUS] in STATUS_AKTIF_TERKONFIRMASI else STATUS_DRAF
+            kolom_operasional = ("Waktu penyediaan", "Jumlah porsi katering", "Jenis kemasan", "Cara penerimaan", "Menu")
+            perubahan = [
+                _("%(field)s: %(before)s → %(after)s", field=_(kolom),
+                  before=sebelum[pesanan.id][kolom] or "—", after=sesudah[kolom] or "—")
+                for kolom in kolom_operasional if sebelum[pesanan.id][kolom] != sesudah[kolom]
+            ]
+            pesanan._ubah_status(
+                status, catatan_revisi_operasional="\n".join(perubahan) if status == STATUS_BERUBAH else False,
+            )
         return hasil
 
     # ------------------------------------------------------------------ operasi
-    def ubah(self, data, alasan):
+    def _ubah_disetujui(self, data, alasan):
         """Mengubah data pesanan setelah disetujui (Pesanan.ubah pada class diagram M4)."""
         self.ensure_one()
         alasan = (alasan or "").strip()
@@ -125,27 +128,32 @@ class PesananPerubahan(models.Model):
             raise UserError(_("Alasan perubahan wajib diisi."))
         if not data:
             raise UserError(_("Belum ada data yang diubah."))
-        return self.with_context(**{KONTEKS_ALASAN: alasan}).write(data)
+        if data.get("cara_serah") == "diambil":
+            data = dict(data, alamat_pengantaran=False)
+        return self.with_context(f06_alasan=alasan, _ubah_disetujui=_UBAH_DISETUJUI).write(data)
 
-    def batalkan(self, alasan):
+    def _batalkan_disetujui(self, alasan):
         """Mengubah status menjadi Dibatalkan tanpa menghapus pesanan (Pesanan.batalkan pada M4)."""
         self.ensure_one()
         alasan = (alasan or "").strip()
         if not alasan:
             raise UserError(_("Alasan pembatalan wajib diisi."))
+        self._kunci_perubahan()
         if self[FIELD_STATUS] == STATUS_DIBATALKAN:
             raise UserError(_("Pesanan sudah dibatalkan."))
         label = dict(self._fields[FIELD_STATUS]._description_selection(self.env))
-        sebelum = {"Status": label.get(self[FIELD_STATUS], "")}
-        self.with_context(**{KONTEKS_INTERNAL: True}).write({FIELD_STATUS: STATUS_DIBATALKAN})
-        self.catat_riwayat("batal", sebelum, {"Status": label.get(STATUS_DIBATALKAN, "Dibatalkan")}, alasan)
+        sebelum = dict(self._f06_snapshot(), Status=label.get(self[FIELD_STATUS], ""))
+        self._ubah_status(STATUS_DIBATALKAN)
+        self._catat_riwayat("batal", sebelum, dict(sebelum, Status=label[STATUS_DIBATALKAN]), alasan)
 
     # ------------------------------------------------------------------ actions
     def action_ubah_pesanan(self):
         self.ensure_one()
+        self.check_access_rights("write")
+        self.check_access_rule("write")
         if self[FIELD_STATUS] == STATUS_DIBATALKAN:
             raise UserError(_("Pesanan yang sudah dibatalkan tidak dapat diubah."))
-        wizard = self.env["catering.ubah.pesanan.wizard"].buat_dari_pesanan(self)
+        wizard = self.env["catering.ubah.pesanan.wizard"]._buat_dari_pesanan(self)
         return wizard._buka()
 
     def action_batalkan_pesanan(self):

@@ -1,0 +1,35 @@
+<odoo>
+    <record id="view_atur_kapasitas_form" model="ir.ui.view">
+        <field name="name">catering.atur.kapasitas.form</field><field name="model">catering.atur.kapasitas</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="tahap" invisible="1"/>
+                <div class="alert alert-info" role="alert" invisible="tahap != 'tinjau'">Periksa nilai berikut sebelum menyimpan batas kapasitas.</div>
+                <group>
+                    <group string="Rentang Penyediaan">
+                        <field name="kapasitas_id" domain="[('data_contoh','=',False)]" readonly="tahap == 'tinjau'"
+                               options="{'no_create': True, 'no_open': True}"/>
+                        <field name="tanggal_berlaku" readonly="tahap == 'tinjau'"/>
+                        <field name="mulai_rentang" widget="float_time" readonly="tahap == 'tinjau'"/>
+                        <field name="akhir_rentang" widget="float_time" readonly="tahap == 'tinjau'"/>
+                    </group>
+                    <group string="Kapasitas">
+                        <field name="batas_porsi" readonly="tahap == 'tinjau'"/>
+                        <field name="ambang_peringatan_persen" readonly="tahap == 'tinjau'"/>
+                        <field name="aktif" readonly="tahap == 'tinjau'"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_tinjau" type="object" string="Tinjau dan Simpan Batas" class="btn-primary" invisible="tahap != 'isi'"/>
+                    <button name="action_simpan" type="object" string="Ya, Simpan Batas" class="btn-primary" invisible="tahap != 'tinjau'"/>
+                    <button name="action_kembali" type="object" string="Kembali" invisible="tahap != 'tinjau'"/>
+                    <button string="Batal" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_atur_kapasitas" model="ir.actions.act_window">
+        <field name="name">Atur Batas Kapasitas</field><field name="res_model">catering.atur.kapasitas</field>
+        <field name="view_mode">form</field><field name="target">new</field>
+    </record>
+</odoo>

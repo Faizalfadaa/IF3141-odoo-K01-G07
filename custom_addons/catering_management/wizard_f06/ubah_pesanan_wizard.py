@@ -5,6 +5,7 @@ from markupsafe import Markup, escape
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from ..models.pesanan import jadwal_dari_wib
 from ..models.pesanan_perubahan import FIELD_STATUS
 
 
@@ -28,7 +29,12 @@ class UbahPesananWizard(models.TransientModel):
     tahap = fields.Selection([("ubah", "Ubah"), ("ringkasan", "Ringkasan")], default="ubah", required=True)
     status_pesanan = fields.Char(compute="_compute_status_pesanan")
 
-    tanggal_waktu_penyediaan = fields.Datetime(string="Tanggal & Waktu Penyediaan")
+    pelanggan_id = fields.Many2one("catering.pelanggan", string="Pelanggan")
+    catatan_produksi = fields.Text(string="Catatan Produksi")
+    catatan_packing = fields.Text(string="Catatan Packing")
+    versi_pesanan = fields.Datetime(readonly=True)
+    tanggal_penyediaan = fields.Date(string="Tanggal Penyediaan")
+    jam_penyediaan = fields.Float(string="Waktu Penyediaan (WIB)")
     jumlah_porsi_katering = fields.Integer(string="Jumlah Porsi Katering")
     jenis_kemasan = fields.Selection(selection=_pilihan_dari_pesanan("jenis_kemasan"), string="Jenis Kemasan")
     cara_serah = fields.Selection(selection=_pilihan_dari_pesanan("cara_serah"), string="Cara Penerimaan")
@@ -39,7 +45,8 @@ class UbahPesananWizard(models.TransientModel):
     ringkasan = fields.Html(string="Ringkasan Perubahan", sanitize=False, readonly=True)
 
     SALIN = (
-        "tanggal_waktu_penyediaan",
+        "catatan_produksi",
+        "catatan_packing",
         "jumlah_porsi_katering",
         "jenis_kemasan",
         "cara_serah",
@@ -53,8 +60,12 @@ class UbahPesananWizard(models.TransientModel):
             rec.status_pesanan = rec.pesanan_id[FIELD_STATUS] if rec.pesanan_id else False
 
     @api.model
-    def buat_dari_pesanan(self, pesanan):
-        nilai = {"pesanan_id": pesanan.id}
+    def _buat_dari_pesanan(self, pesanan):
+        nilai = {
+            "pesanan_id": pesanan.id, "pelanggan_id": pesanan.pelanggan_id.id,
+            "versi_pesanan": pesanan.write_date, "tanggal_penyediaan": pesanan.tanggal_penyediaan,
+            "jam_penyediaan": pesanan.jam_penyediaan,
+        }
         for nama in self.SALIN:
             if nama in pesanan._fields:
                 nilai[nama] = pesanan[nama]
@@ -79,6 +90,12 @@ class UbahPesananWizard(models.TransientModel):
         self.ensure_one()
         pesanan = self.pesanan_id
         data = {}
+        if not self.tanggal_penyediaan or not 0 <= round(self.jam_penyediaan * 60) < 1440:
+            raise UserError(_("Isi tanggal dan waktu penyediaan yang valid."))
+        if (self.tanggal_penyediaan, self.jam_penyediaan) != (pesanan.tanggal_penyediaan, pesanan.jam_penyediaan):
+            data["tanggal_waktu_penyediaan"] = jadwal_dari_wib(self.tanggal_penyediaan, self.jam_penyediaan)
+        if self.pelanggan_id != pesanan.pelanggan_id:
+            data["pelanggan_id"] = self.pelanggan_id.id
         for nama in self.SALIN:
             if nama not in pesanan._fields:
                 continue
@@ -133,11 +150,14 @@ class UbahPesananWizard(models.TransientModel):
         if not data:
             raise UserError(_("Belum ada data yang diubah."))
         pesanan = self.pesanan_id
+        pesanan._kunci_perubahan()
+        if pesanan.write_date != self.versi_pesanan:
+            raise UserError(_("Pesanan telah diperbarui. Buka kembali formulir perubahan."))
         sebelum = pesanan._f06_snapshot()
         hasil = {}
         try:
             with self.env.cr.savepoint():
-                pesanan.ubah(data, alasan)
+                pesanan._ubah_disetujui(data, alasan)
                 hasil["sesudah"] = pesanan._f06_snapshot()
                 raise _BatalkanPercobaan()
         except _BatalkanPercobaan:
@@ -153,7 +173,10 @@ class UbahPesananWizard(models.TransientModel):
         if self.tahap != "ringkasan":
             raise UserError(_("Periksa ringkasan perubahan terlebih dahulu."))
         pesanan = self.pesanan_id
-        pesanan.ubah(self._data_perubahan(), self.alasan)
+        pesanan._kunci_perubahan()
+        if pesanan.write_date != self.versi_pesanan:
+            raise UserError(_("Pesanan telah diperbarui. Buka kembali formulir perubahan."))
+        pesanan._ubah_disetujui(self._data_perubahan(), self.alasan)
         label = dict(pesanan._fields[FIELD_STATUS]._description_selection(self.env))
         return {
             "type": "ir.actions.client",

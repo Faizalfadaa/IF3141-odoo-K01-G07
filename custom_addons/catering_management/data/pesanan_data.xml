@@ -1,0 +1,13 @@
+<odoo noupdate="1">
+    <record id="sequence_pesanan" model="ir.sequence">
+        <field name="name">Nomor Pesanan Dalaraos</field>
+        <field name="code">catering.pesanan</field>
+        <field name="prefix">DLR/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="aturan_penerimaan_default" model="catering.aturan.penerimaan">
+        <field name="name">Aturan Penerimaan Warung Dalaraos</field>
+        <field name="hari_sebelum">1</field>
+        <field name="jam_batas">21</field>
+    </record>
+</odoo>

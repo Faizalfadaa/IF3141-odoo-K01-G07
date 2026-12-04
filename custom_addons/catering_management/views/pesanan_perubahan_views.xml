@@ -13,8 +13,10 @@
                     Pesanan ini sudah dikonfirmasi. Perubahan perlu disetujui dan pesanan akan ditandai Berubah.
                 </div>
                 <group invisible="tahap != 'ubah'">
-                    <group string="Penyediaan">
-                        <field name="tanggal_waktu_penyediaan" required="tahap == 'ubah'"/>
+                    <group string="Pelanggan dan Penyediaan">
+                        <field name="pelanggan_id" required="tahap == 'ubah'"/>
+                        <field name="tanggal_penyediaan" required="tahap == 'ubah'"/>
+                        <field name="jam_penyediaan" widget="float_time" required="tahap == 'ubah'"/>
                         <field name="jumlah_porsi_katering"/>
                         <field name="jenis_kemasan"/>
                         <field name="cara_serah"/>
@@ -22,6 +24,8 @@
                     </group>
                     <group string="Catatan dan Alasan">
                         <field name="catatan_khusus"/>
+                        <field name="catatan_produksi"/>
+                        <field name="catatan_packing"/>
                         <field name="alasan" required="tahap == 'ubah'" placeholder="Mengapa pesanan ini diubah?"/>
                     </group>
                 </group>
